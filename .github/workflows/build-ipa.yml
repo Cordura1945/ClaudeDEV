@@ -4,8 +4,6 @@ name: Build ClaudeDEV IPA
 # Manual only (Actions tab > Build ClaudeDEV IPA > Run workflow): pushes to main don't build an IPA.
 on:
   workflow_dispatch: {}
-  push:
-    branches: [build/claudedev-v0.3.0]
 
 permissions:
   contents: read

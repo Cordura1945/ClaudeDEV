@@ -19,3 +19,7 @@ jobs:
           path: Henge
           persist-credentials: false
       - run: python3 ClaudeDEV/tests/test_overlay.py Henge
+      - name: Simulate ClaudeDEV chat with the upstream terminal emulator
+        run: |
+          swiftc --version
+          python3 ClaudeDEV/tests/test_chat.py Henge
