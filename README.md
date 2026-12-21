@@ -1,13 +1,12 @@
-# ClaudeDEV · 0.2.0 – Entwicklungsstand
+# ClaudeDEV · 0.3.0 – Entwicklungsstand
 
 Eigenständige native iPhone-Oberfläche für Claude Code, auf Basis von Foundry 0.4.0.
 Nicht offiziell mit Anthropic verbunden. Foundry, Henge und deren Abhängigkeiten
 behalten ihre jeweiligen Lizenzen und Urheberhinweise. Die App hat einen eigenen
 Namen, ein eigenes Icon und die Bundle-ID `com.claudedev.studio`.
 
-**Dies ist Quellcode, keine installierbare IPA.** Der Patch wurde mit dem
-geprüften Upstream-Quellstand getestet; der iOS-Build und ein Test auf einem
-physischen iPhone stehen noch aus.
+Das IPA-Artefakt entsteht im GitHub-Actions-Build. Der Gerätetest von 0.3.0 steht aus.
+Beim Update die bestehende Installation behalten und die gleiche App-ID und Signieridentität verwenden.
 
 ## Funktionsstand
 
@@ -20,9 +19,14 @@ physischen iPhone stehen noch aus.
 - Chatansicht aus lokalem Claude-JSONL-Verlauf, Markdown-Text, kopierbare
   syntaxgefärbte Codeblöcke, Werkzeug- und Ergebniszeilen;
   Archiv, Lesen älterer Sitzungen und `--resume`.
-- Start, Login, Rechtefragen, Modellwahl und komplexe CLI-Eingaben im echten
-  Terminal; native Texteingabe erst nach Sitzungsereignissen und bewusster
-  Bestätigung, dass der Prompt bereit ist. Keine automatischen Freigaben.
+- Bei normaler Konfiguration startet Claude Code beim ersten Tippen. So bleibt
+  der separate Build-Modus bis zur ersten Chatnutzung verfügbar. Der Sendepfeil
+  öffnet nie das Terminal. Erst den leeren Editor prüfen, nach Einfügen die
+  Anzeige vergleichen, dann einmal Return. Der Entwurf bleibt bis zur passenden
+  Rückmeldung per Hook oder neuem Verlaufseintrag erhalten. Keine Wiederholung.
+- Modellwahl und echte CLI-Rückfragen im Dialog der Chatansicht. Die Auswahl
+  trifft der Nutzer. Menü für neue Chats, Fortsetzen im Verlauf. Login und nicht
+  unterstützte Dialoge bleiben über das Terminal im Menü erreichbar.
 - Native Dateiauswahl und Fotoauswahl mit lokal gespeicherten Anhängen;
   Pfade werden erst mit der ausdrücklich gesendeten Nachricht übergeben.
   Bis zu 10 Dateien pro Auswahl, 50 MB pro Datei; 6 Bilder, komprimiert.
@@ -51,7 +55,7 @@ physischen iPhone stehen noch aus.
   nicht unterstützt, bleibt das echte Terminal nutzbar.
 - Foundry nutzt pro App-Prozess nur ein ausführbares Terminal-Programm.
   Zum Wechseln/Neustarten nach Programmende: ClaudeDEV vollständig schließen
-  und neu öffnen. Für ein neues Gespräch die echte CLI bedienen.
+  und neu öffnen. Für ein neues Gespräch im Menü „Neuer Chat“ wählen.
 - Startargumente werden wie in Foundry nach Leerzeichen getrennt. Eigene
   `--settings` verhindern die automatische Hook-Konfiguration; gespeicherte
   Claude-Einstellungen werden nicht überschrieben.
@@ -88,7 +92,7 @@ riesigen, unvollständigen Engine-Ordner.
    verursachen. Die Runner-Bezeichnung `xcode-27` ist aus dem gepinnten
    Foundry-Rezept übernommen; bei Nichtverfügbarkeit entsprechend anpassen.
 5. Der Workflow läuft Swift-Tests, kompiliert Foundry + Overlay und stellt bei
-   Erfolg das Artefakt **ClaudeDEV-0.2.0-unsigned.ipa** im ZIP bereit.
+   Erfolg das Artefakt **ClaudeDEV-0.3.0-unsigned.ipa** im ZIP bereit.
    Bei einem Fehler gibt es keinen scheinbar erfolgreichen alten Build;
    die Build-Protokolle werden separat als Artefakt abgelegt.
 6. Erst bei wirklich erfolgreichem Build: IPA in Dateien entpacken und mit
@@ -113,12 +117,11 @@ Es ändert ausschließlich den ausdrücklich angegebenen, frischen Checkout.
    Keine fremde ausführbare Datei aus unbekannten Quellen verwenden.
 3. Die kompatible Toolchain in Dateien → ClaudeDEV → Projects → Toolchain
    bereitstellen. Die Shell-Prüfung in Einrichtung bestätigt nur bin/sh.
-4. Chat → Claude Code starten. Über die wirkliche CLI anmelden, Vertrauens-
-   /Freigabedialoge lesen. Modell via `/model` wählen. Wenn das Terminal den
-   normalen Prompt zeigt, schließen (nicht die App beenden), auf
-   »Chat freigeben → Bestätigen« tippen.
-5. Wenn keine Sitzungsereignisse eintreffen: Terminal weiterverwenden und
-   Claude-Code-Version plus henge.log prüfen. Keine Rechtevergabe automatisieren.
+4. In das Chatfeld tippen. Bei Bedarf über das Menü das Terminal zur
+   Anmeldung öffnen. Die rote Taste blendet es wieder aus.
+5. „Antworte nur mit OK“ senden. Bei offenen Menüs, fehlenden Rückmeldungen
+   oder unbekanntem CLI-Layout die Sitzung prüfen. Die Anzeigeerkennung wertet
+   die lokalen Terminalzeilen aus und kann je nach CLI-Version abweichen.
 6. Optional Mitteilungen in Einrichtung erlauben. Einen kleinen Testauftrag
    senden und App wechseln, um reale Hintergrundereignisse zu prüfen.
 
@@ -128,9 +131,9 @@ Es ändert ausschließlich den ausdrücklich angegebenen, frischen Checkout.
   geprüften Upstream-Dateien; Patch-Anker, Bundle-Metadaten, Session-Route,
   Authentifizierungsreihenfolge, URL-Schema, Icon, Refusal bei verändertem
   Upstream und Quelle unverändert.
-- CI vorbereitet: Swift-Tests für JSONL-Parsing, Filterung interner Inhalte,
-  Duplikate, Pfad-/Symlink-Einschränkung und Diff. Noch nicht ausgeführt.
-- Noch ausstehend: Xcode-Compile/Link, Signatur/IPA-Installation, JIT,
+- CI enthält Swift-Tests für JSONL-Parsing, Filterung interner Inhalte,
+  Duplikate, Pfad-/Symlink-Einschränkung und Diff sowie Prompt- und Bestätigungstests.
+- Am Gerät zu prüfen: Signatur/IPA-Installation, JIT,
   Login, lokale Hook-Zustellung, Bild-/Dateiimport, Build, Resume und
   iPhone-Hintergrund/Lifetime.
 

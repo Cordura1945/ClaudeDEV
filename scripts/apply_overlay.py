@@ -114,7 +114,7 @@ def apply(root: Path, fixture=False):
     change("ios/project.yml", '          - "AppIcon.icon"','          - "AppIcon.icon"\n          - "ClaudeDEVAssets.xcassets"')
     plist = ios / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
-    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.2.0", CFBundleVersion="2", LSApplicationCategoryType="public.app-category.developer-tools")
+    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.3.0", CFBundleVersion="3", LSApplicationCategoryType="public.app-category.developer-tools")
     info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = ["claudedev"]
     info.pop("LSSupportsGameMode", None); info.pop("GCSupportsGameMode", None)
     if (ios / "ClaudeDEV").exists() or (ios / "ClaudeDEVAssets.xcassets").exists():
@@ -123,7 +123,7 @@ def apply(root: Path, fixture=False):
     plist.write_bytes(plistlib.dumps(info, sort_keys=False))
     shutil.copytree(HERE / "Overlay/ClaudeDEV", ios / "ClaudeDEV")
     shutil.copytree(HERE / "Overlay/ClaudeDEVAssets.xcassets", ios / "ClaudeDEVAssets.xcassets")
-    print("ClaudeDEV 0.2.0 overlay applied to", root)
+    print("ClaudeDEV 0.3.0 overlay applied to", root)
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkout", type=Path)

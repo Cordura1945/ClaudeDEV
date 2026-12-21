@@ -34,14 +34,14 @@ struct DEVSetupView: View {
             }
             Section("Claude Code") {
                 TextField("Startargumente (optional)", text: $arguments).autocorrectionDisabled().textInputAutocapitalization(.never).disabled(TerminalSession.shared.started)
-                Text("Login, Modellwahl (/model), Freigaben und /resume im Terminal. Eigene --settings können native Sitzungsereignisse deaktivieren.").font(.caption).foregroundStyle(.secondary)
+                Text("Beim Tippen startet Claude Code im Chat. Für die Anmeldung oder Sonderfälle öffne das Terminal über •••. Eigene Startargumente werden nur beim ausdrücklichen Start verwendet. Eigene --settings können die Rückmeldungen deaktivieren.").font(.caption).foregroundStyle(.secondary)
                 Button("GitHub-Verbindung verwalten") { showGitHub = true }
                 LabeledContent("Sitzungsstatus", value: runtime.phase.rawValue)
                 if !runtime.exitMessage.isEmpty { Text(runtime.exitMessage).font(.caption).textSelection(.enabled) }
             }
             Section("System") {
                 Button("Foundry-Runtime-Einstellungen") { showSystem = true }
-                Text("ClaudeDEV 0.2.0 · unabhängige Oberfläche auf Foundry 0.4.0 (GPL). Keine offizielle Anthropic-App.").font(.caption).foregroundStyle(.secondary)
+                Text("ClaudeDEV 0.3.0 · unabhängige Oberfläche auf Foundry 0.4.0 (GPL). Keine offizielle Anthropic-App.").font(.caption).foregroundStyle(.secondary)
             }
         }.scrollContentBackground(.hidden).background(DEVStyle.canvas).navigationTitle("Einrichtung").tint(DEVStyle.accent)
             .sheet(isPresented: $showApps, onDismiss: reload) { MacAppsView() }

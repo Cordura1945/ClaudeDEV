@@ -24,7 +24,12 @@ struct DEVChatView: View {
     @State private var showApps = false
     @State private var showHelp = false
     @State private var history = false
-    @State private var pendingResume: String?
+    @StateObject private var bridge = DEVBridge()
+    @State private var openAfterPanel = false
+    @State private var checkedDraft: String?
+    @State private var checkedAttachments: [String] = []
+    @State private var newChatRequested = false
+    @State private var promptScroll = 0
     @State private var showFiles = false
     @State private var photos: [PhotosPickerItem] = []
     @State private var attachments: [String] = []
@@ -96,34 +101,67 @@ struct DEVChatView: View {
             .sheet(isPresented: $history) {
                 DEVHistoryView { url, resume in
                     history = false
-                    if resume, let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent), !terminal.started {
-                        pendingResume = id.uuidString.lowercased()
-                        selectedHistory = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openTerminal() }
-                    } else { selectedHistory = url; entries = []; transcriptFingerprint = ""; refresh() }
+                    if resume { resumeChat(url) }
+                    else { selectedHistory = url; entries = []; transcriptFingerprint = ""; refresh() }
                 }
+            }
+            .sheet(isPresented: Binding(get: { bridge.panel }, set: { if !$0 { bridge.dismissPanel() } }), onDismiss: {
+                bridge.dismissPanel()
+                if openAfterPanel { openAfterPanel = false; openTerminal() }
+            }) {
+                DEVDialog(title: bridge.panelTitle) { openAfterPanel = true; bridge.dismissPanel() }
             }
             .fullScreenCover(isPresented: $showTerminal, onDismiss: {
-                transcriptFingerprint = ""; refresh()
+                transcriptFingerprint = ""; refresh(); bridge.tick()
             }) {
-                if let app = claude {
-                    MacTerminalView(app: app, arguments: pendingResume.map { "--resume \($0)" } ?? arguments)
-                }
+                if let app = claude { MacTerminalView(app: app, arguments: arguments) }
             }
+            .confirmationDialog("Neuen Chat beginnen?", isPresented: $newChatRequested, titleVisibility: .visible) {
+                Button("Neuer Chat") { perform(.newChat) }
+                Button("Abbrechen", role: .cancel) {}
+            } message: { Text("Der bisherige Chat bleibt im Verlauf.") }
             .alert("Sitzung", isPresented: Binding(get: { !error.isEmpty }, set: { if !$0 { error = "" } })) { Button("OK") { error = "" } } message: { Text(error) }
             .onAppear { apps.reload(); refresh() }
             .onChange(of: runtime.transcript) { _ in if selectedHistory == nil { refresh() } }
-            .onReceive(NotificationCenter.default.publisher(for: .devOpenSession)) { _ in openTerminal() }
-            .task(id: scene) {
-                guard scene == .active else { return }
-                apps.reload()
-                while !Task.isCancelled {
-                    refresh()
-                    do { try await Task.sleep(nanoseconds: 1_300_000_000) } catch { break }
-                }
+            .onReceive(NotificationCenter.default.publisher(for: .devOpenSession)) { _ in
+                closeDrawer(); activeSession()
+                if runtime.phase == .waiting { bridge.showPanel() }
             }
+            .onChange(of: focused) { _, active in
+                if active && arguments.isEmpty && !terminal.started && canStart { startChat() }
+            }
+            .onChange(of: bridge.delivered) { _, _ in
+                if checkedDraft == draft && checkedAttachments == attachments { draft = ""; attachments = [] }
+                checkedDraft = nil; checkedAttachments = []
+                atBottom = true; promptScroll += 1
+                refresh()
+            }
+            .onChange(of: bridge.switched) { _, _ in activeSession(); atBottom = true; promptScroll += 1 }
+            .onChange(of: scene) { _, value in if value != .active { bridge.leave() } }
+            .task(id: scene) { await monitor() }
         }
         .tint(DEVStyle.accent)
+    }
+    private func monitor() async {
+        guard scene == .active else { return }
+        apps.reload()
+        var lastRefresh = Date.distantPast
+        while !Task.isCancelled {
+            if terminal.started && !showTerminal { bridge.tick() }
+            if Date().timeIntervalSince(lastRefresh) > 0.85 {
+                refresh()
+                lastRefresh = Date()
+            }
+            do { try await Task.sleep(nanoseconds: bridge.sending ? 90_000_000 : 380_000_000) } catch { break }
+        }
+    }
+    private var status: String {
+        if selectedHistory != nil { return "Nur lesen" }
+        if runtime.processExited { return "Sitzung beendet" }
+        if bridge.sending { return "Übertragung" }
+        if bridge.needsAction || bridge.inReview { return "Eingabe nötig" }
+        if runtime.phase == .working { return "Claude Code arbeitet …" }
+        return bridge.ready ? "Claude Code · bereit" : "Claude Code · lokal"
     }
     private var header: some View {
         HStack(spacing: 12) {
@@ -140,15 +178,19 @@ struct DEVChatView: View {
                 Text(selectedHistory == nil ? "ClaudeDEV" : "Gespeicherte Sitzung")
                     .font(.system(size: 17, weight: .semibold)).lineLimit(1)
                 HStack(spacing: 5) {
-                    Circle().fill(selectedHistory != nil ? DEVStyle.muted : runtime.phase == .working || runtime.phase == .waiting ? DEVStyle.amber : runtime.maySend ? DEVStyle.accent : DEVStyle.muted)
+                    Circle().fill(selectedHistory != nil ? DEVStyle.muted : runtime.phase == .working || runtime.phase == .waiting ? DEVStyle.amber : bridge.ready ? DEVStyle.accent : DEVStyle.muted)
                         .frame(width: 6, height: 6)
-                    Text(selectedHistory == nil ? "Claude Code · lokal" : "Nur lesen")
+                    Text(status)
                         .font(.caption).lineLimit(1)
                 }.foregroundStyle(DEVStyle.muted)
             }
             Spacer(minLength: 0)
             Menu {
-                Button("Terminal öffnen", systemImage: "terminal") { openTerminal() }.disabled(!canStart)
+                Button("Neuer Chat", systemImage: "square.and.pencil") { newChatRequested = true }
+                    .disabled(!canStart || !bridge.canSubmit)
+                Button("Modell auswählen", systemImage: "slider.horizontal.3") { perform(.model) }
+                    .disabled(!canStart || !bridge.canSubmit)
+                Button("Terminal öffnen", systemImage: "terminal") { openTerminal() }.disabled(!canStart || bridge.sending)
                 Button("Claude Code importieren", systemImage: "square.and.arrow.down") { showApps = true }
                 Button("Einrichtung", systemImage: "gearshape") { showHelp = true }
                 if selectedHistory != nil {
@@ -200,10 +242,12 @@ struct DEVChatView: View {
             }.padding(.horizontal, 20).padding(.vertical, 12)
             ScrollView {
                 VStack(alignment: .leading, spacing: 3) {
+                    drawerLink("Neuer Chat", "square.and.pencil") { newChatRequested = true }
+                        .disabled(!canStart || !bridge.canSubmit)
                     drawerLink("Aktive Sitzung", "bubble.left") { activeSession() }
                         .background(selectedHistory == nil ? DEVStyle.bubble : Color.clear, in: RoundedRectangle(cornerRadius: 12))
                     drawerLink("Projekte", "folder") { openDestination(.dev) }
-                    drawerLink("Terminal", "terminal") { openTerminal() }.disabled(!canStart)
+                    drawerLink("Terminal", "terminal") { openTerminal() }.disabled(!canStart || bridge.sending)
                     Divider().padding(.vertical, 12)
                     Text("Verlauf").font(.caption.weight(.semibold)).foregroundStyle(DEVStyle.muted)
                         .padding(.horizontal, 12).padding(.bottom, 5)
@@ -284,6 +328,9 @@ struct DEVChatView: View {
                 .onChange(of: entries.last?.id) { _ in
                     if atBottom { withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo("bottom", anchor: .bottom) } }
                 }
+                .onChange(of: promptScroll) { _, _ in
+                    withAnimation(.easeOut(duration: 0.18)) { proxy.scrollTo("bottom", anchor: .bottom) }
+                }
                 .onChange(of: selectedHistory) { _ in
                     atBottom = true
                     proxy.scrollTo("bottom", anchor: .bottom)
@@ -321,8 +368,8 @@ struct DEVChatView: View {
             } else if claude == nil {
                 Button { showApps = true } label: { Label("Claude Code hinzufügen", systemImage: "square.and.arrow.down") }
                     .buttonStyle(.bordered)
-            } else if !runtime.maySend {
-                Button { openTerminal() } label: { Label(terminal.started ? "Sitzung öffnen" : "Claude Code starten", systemImage: "terminal") }
+            } else if !terminal.started {
+                Button { startChat() } label: { Label("Claude Code starten", systemImage: "play.fill") }
                     .buttonStyle(.bordered).disabled(!canStart)
             }
             if !terminal.status.isEmpty && selectedHistory == nil {
@@ -332,36 +379,51 @@ struct DEVChatView: View {
     }
 
     private var hasDraft: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    private var needsConfirmation: Bool {
-        runtime.eventsConnected && !runtime.confirmed && [.ready, .finished].contains(runtime.phase)
+    private var allowed: Bool {
+        hasDraft && !importing && canStart && bridge.canSubmit
+    }
+    @ViewBuilder private var assistance: some View {
+        if runtime.processExited {
+            Text("Sitzung beendet. Schließe ClaudeDEV vollständig und öffne die App erneut.")
+                .font(.footnote).foregroundStyle(DEVStyle.amber)
+        } else if bridge.inReview {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(bridge.notice).font(.footnote)
+                HStack {
+                    Button("Sitzung prüfen") { focused = false; bridge.showPanel() }
+                    Spacer()
+                    Button("Geprüft") { bridge.review() }.disabled(bridge.needsAction)
+                }.font(.footnote.weight(.semibold))
+            }.padding(12).background(DEVStyle.sidebar, in: RoundedRectangle(cornerRadius: 14))
+        } else if !bridge.progress.isEmpty {
+            HStack {
+                ProgressView().controlSize(.small)
+                Text(bridge.progress).font(.footnote)
+                Spacer()
+                if bridge.sending { Button("Abbrechen") { bridge.cancel() }.font(.footnote) }
+            }.foregroundStyle(DEVStyle.muted)
+        } else if bridge.needsAction || runtime.phase == .waiting {
+            Button { focused = false; bridge.showPanel() } label: {
+                HStack {
+                    Label(runtime.phase == .waiting ? "Anfrage prüfen" : "Eingabe oder Menü prüfen", systemImage: "exclamationmark.bubble")
+                    Spacer(); Image(systemName: "chevron.right")
+                }.font(.subheadline.weight(.medium)).foregroundStyle(DEVStyle.amber).padding(10)
+            }.buttonStyle(.plain)
+        } else if !JITBootstrap.ready && !entries.isEmpty {
+            Button("JIT aktivieren") { jit.enable() }
+        }
     }
     private var composer: some View {
         VStack(alignment: .leading, spacing: 9) {
-            if selectedHistory != nil {
-                Button { activeSession() } label: {
-                    Label("Zur aktiven Sitzung", systemImage: "arrow.uturn.left").frame(maxWidth: .infinity)
-                }.buttonStyle(.bordered).padding(12)
+            if let selectedHistory {
+                HStack {
+                    Button("Zur aktiven Sitzung") { activeSession() }
+                    Spacer()
+                    Button("Fortsetzen") { resumeChat(selectedHistory) }.buttonStyle(.borderedProminent)
+                        .disabled(!canStart || !bridge.canSubmit)
+                }.font(.subheadline).padding(10)
             } else {
-                if needsConfirmation {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Chat freigeben").font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Button("Bestätigen") { runtime.confirmReady() }.font(.subheadline.weight(.semibold))
-                        }
-                        Text("Nur wenn du im Terminal eingeloggt bist und Claude auf eine Eingabe wartet.")
-                            .font(.caption).foregroundStyle(DEVStyle.muted)
-                    }.padding(11)
-                        .background(DEVStyle.sidebar, in: RoundedRectangle(cornerRadius: 12))
-                }
-                if runtime.phase == .waiting {
-                    Button { openTerminal() } label: {
-                        HStack {
-                            Label("Claude wartet auf deine Freigabe", systemImage: "exclamationmark.bubble")
-                            Spacer(); Image(systemName: "chevron.right")
-                        }.font(.footnote).foregroundStyle(DEVStyle.amber).padding(10)
-                    }.buttonStyle(.plain).disabled(!canStart)
-                }
+                assistance
                 VStack(alignment: .leading, spacing: 9) {
                     if importing { HStack { ProgressView(); Text("Kopiere Anhänge …").font(.caption) } }
                     if !attachments.isEmpty {
@@ -380,6 +442,8 @@ struct DEVChatView: View {
                     TextField("Beschreibe deine Aufgabe …", text: $draft, axis: .vertical)
                         .font(.body).lineLimit(1...7).focused($focused)
                         .accessibilityLabel("Prompt")
+                        .disabled(bridge.sending)
+                        .autocorrectionDisabled().textInputAutocapitalization(.never)
                         .padding(.horizontal, 5).padding(.top, 5)
                     HStack(spacing: 3) {
                         Button { showFiles = true } label: {
@@ -388,21 +452,18 @@ struct DEVChatView: View {
                         PhotosPicker(selection: $photos, maxSelectionCount: 6, matching: .images) {
                             Image(systemName: "photo").frame(width: 38, height: 38)
                         }.disabled(importing).accessibilityLabel("Fotos anhängen")
-                        Button { openTerminal() } label: {
-                            Image(systemName: "terminal").frame(width: 38, height: 38)
-                        }.disabled(!canStart).accessibilityLabel("Terminal und Modellwahl")
+                        Button { perform(.model) } label: {
+                            Label("Modell", systemImage: "slider.horizontal.3").font(.subheadline)
+                                .frame(minHeight: 38)
+                        }.disabled(!canStart || !bridge.canSubmit).accessibilityLabel("Modell auswählen")
                         Spacer(minLength: 0)
-                        Text("Lokal").font(.caption).foregroundStyle(DEVStyle.muted)
-                        Button {
-                            if runtime.maySend { send() } else { openTerminal() }
-                        } label: {
-                            Image(systemName: runtime.maySend ? "arrow.up" : "terminal")
+                        Button { send() } label: {
+                            Image(systemName: "arrow.up")
                                 .font(.system(size: 17, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .frame(width: 39, height: 39)
-                                .background(DEVStyle.accent.opacity(runtime.maySend && !hasDraft ? 0.35 : 1), in: Circle())
-                        }.disabled(importing || (runtime.maySend ? !hasDraft : !canStart))
-                            .accessibilityLabel(runtime.maySend ? "Prompt senden" : "Terminal öffnen")
+                                .background(DEVStyle.accent.opacity(allowed ? 1 : 0.35), in: Circle())
+                        }.disabled(!allowed).accessibilityLabel("Nachricht senden")
                     }.font(.system(size: 17)).buttonStyle(.plain).foregroundStyle(DEVStyle.muted)
                 }.padding(11)
                     .background(DEVStyle.surface, in: RoundedRectangle(cornerRadius: 23))
@@ -411,28 +472,58 @@ struct DEVChatView: View {
         }.padding(.horizontal, 15).padding(.top, 7).padding(.bottom, 7)
             .background(DEVStyle.canvas)
     }
+    private func startChat() {
+        guard !terminal.started, let app = claude, canStart else { return }
+        bridge.start(app, arguments: arguments)
+    }
     private func openTerminal() {
+        guard !bridge.sending else { return }
         guard canStart else {
             error = "Claude Code und aktives JIT sind erforderlich. Wenn bereits ein anderes Programm läuft, starte ClaudeDEV neu."
             return
         }
-        focused = false; runtime.terminalOpened(); showTerminal = true
+        focused = false
+        startChat()
+        showTerminal = true
+    }
+    private func resumeChat(_ url: URL) {
+        guard let id = UUID(uuidString: url.deletingPathExtension().lastPathComponent),
+              DEVTranscript.inside(url, root: DEVSession.transcriptRoot) else { return }
+        if terminal.started && runtime.sessionID?.lowercased() == id.uuidString.lowercased() { activeSession(); return }
+        perform(.resume(id.uuidString.lowercased()))
+    }
+    private func perform(_ action: DEVBridge.Request) {
+        guard canStart, bridge.canSubmit else { error = "Bitte prüfe die aktive Sitzung und den JIT-Status."; return }
+        focused = false
+        if !terminal.started, case .resume(let id) = action, let app = claude, arguments.isEmpty {
+            activeSession()
+            bridge.start(app, arguments: "--resume " + id)
+            return
+        }
+        if !terminal.started, case .newChat = action, arguments.isEmpty {
+            activeSession(); startChat(); return
+        }
+        activeSession()
+        startChat()
+        bridge.begin(action, entries: entries)
     }
     private func send() {
-        guard runtime.maySend, selectedHistory == nil else { return }
+        guard allowed, selectedHistory == nil else { return }
         var text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("/") || text.hasPrefix("!") {
+            error = "Für Befehle nutze das Menü oben rechts oder das Terminal. Dein Entwurf bleibt hier."
+            return
+        }
         if !attachments.isEmpty {
             text += "\n\nAnhänge (lokale Dateipfade, bei Bedarf lesen):\n" + attachments.joined(separator: "\n")
         }
         guard !text.isEmpty, text.utf8.count <= 100_000 else { error = "Leerer oder zu langer Prompt."; return }
         guard !text.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) && !["\n","\r","\t"].contains(String($0)) }) else { error = "Der Prompt enthält Steuerzeichen."; return }
-        if text.contains("\n") || text.contains("\r") || text.contains("\t") {
-            guard terminal.read({ $0.bracketedPaste }) else { error = "Mehrzeilige Eingabe in dieser Terminal-Sitzung bitte direkt im Terminal einfügen."; return }
-        }
-        // Never translate approvals into terminal keys. The full terminal is required for questions.
-        terminal.paste(text)
-        terminal.send("\r")
-        runtime.didSend(); draft = ""; attachments = []; focused = false
+        checkedDraft = draft
+        checkedAttachments = attachments
+        atBottom = true
+        promptScroll += 1
+        perform(.message(text))
     }
     private func refresh() {
         guard let file = selectedHistory ?? runtime.transcript else { if !entries.isEmpty { entries = [] }; return }
@@ -441,6 +532,7 @@ struct DEVChatView: View {
         guard fingerprint != transcriptFingerprint else { return }
         if let result = try? DEVTranscript.read(file, root: DEVSession.transcriptRoot) {
             transcriptFingerprint = fingerprint
+            if selectedHistory == nil { runtime.observeTranscript(result) }
             if result != entries { entries = result }
         }
     }
@@ -559,13 +651,11 @@ private struct DEVHistoryView: View {
                                     .font(.caption).foregroundStyle(DEVStyle.muted).lineLimit(1)
                             }.frame(maxWidth: .infinity, alignment: .leading)
                         }.buttonStyle(.plain)
-                        if !terminal.started {
-                            Button("Fortsetzen") { select(session.url, true) }.font(.caption).buttonStyle(.borderless)
-                        }
+                        Button("Fortsetzen") { select(session.url, true) }.font(.caption).buttonStyle(.borderless)
                     }.listRowBackground(DEVStyle.surface)
                 }
                 if sessions.isEmpty { ContentUnavailableView("Keine gespeicherten Sitzungen", systemImage: "clock") }
-                Text("Bis zu 100 lokale Sitzungen. Bei laufendem Claude Code: /resume im Terminal.").font(.caption).foregroundStyle(DEVStyle.muted)
+                Text("Bis zu 100 lokale Sitzungen. Tippe auf einen Titel zum Lesen oder auf Fortsetzen zum Weiterarbeiten.").font(.caption).foregroundStyle(DEVStyle.muted)
                     .listRowBackground(Color.clear)
             }.searchable(text: $query, prompt: "Sitzungen suchen")
                 .scrollContentBackground(.hidden).background(DEVStyle.canvas)
