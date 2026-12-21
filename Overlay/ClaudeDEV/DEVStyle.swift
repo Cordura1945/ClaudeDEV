@@ -24,6 +24,9 @@ enum DEVStyle {
     static let muted = Color.devDynamic(light: 0x6F6D66, dark: 0xA6A39A)
     static let accent = Color.devDynamic(light: 0xC96442, dark: 0xD97757)
     static let amber = Color.devDynamic(light: 0x9D5507, dark: 0xF4B774)
+    static let danger = Color.devDynamic(light: 0xC0392B, dark: 0xF07167)
+    static let added = Color.devDynamic(light: 0x2E8B57, dark: 0x5CD08A)
+    static let shadow = Color.black.opacity(0.06)
 }
 extension View {
     func devCard() -> some View {

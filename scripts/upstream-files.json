@@ -1,10 +1,11 @@
 {
   "ios/Henge/HengeApp.swift": "6889d12acd104794907bf6aec01c1cfee90ea55fb4478a5a03dac5adf622c714",
   "ios/Henge/MacTerminal.swift": "8d1be615dfa1e1e5e6d9b08cd02c9505bcdde1b1ea96eb0c088d78b5ccd93118",
-  "ios/Henge/ToolServer.swift": "3e97cc5830755721f9830203bc008f632ba59238b928973b4110dd09d46b3a78",
   "ios/Henge/MacApps.swift": "f3fb28d3d41931776612dfc51d22b3eb980a76de3fb6f4816a26155f1ad7ff33",
   "ios/Henge/ChatTab.swift": "b1b4e9b16ea9077bbb425bac015f8eae58b5c37b931340c17ea6879494dab61c",
   "ios/Henge/JIT/JITSetup.swift": "7f1186dbfde973616c51d1c489ae8fcaba14dad1de6dea4b43dfdf08a0d283fd",
   "ios/project.yml": "ace30d32fa2057ccb054e6915effc90b00ef2c2da41701b814d0150a438d00b4",
-  "ios/Henge/Info.plist": "688f8af3042f890aeeba61e7e8a31926249d4a50643bdf8d8434629bbcf95d87"
+  "ios/Henge/Info.plist": "688f8af3042f890aeeba61e7e8a31926249d4a50643bdf8d8434629bbcf95d87",
+  "ios/Henge/Native/henge-tl-term.c": "28cac190291cfbb16b11c4018c6b2137c7f8d49b0c977b166855c3cf5a447e01",
+  "ios/Henge/Native/henge-tl.h": "9212438c946e717d9d91c2c780891ba0722abc8bf935ed4ba1f6f73650bc4fd7"
 }

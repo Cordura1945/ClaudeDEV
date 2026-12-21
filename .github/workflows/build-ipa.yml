@@ -43,10 +43,9 @@ jobs:
           python3 ClaudeDEV/tests/test_overlay.py Henge
           python3 ClaudeDEV/scripts/apply_overlay.py Henge
 
-      - name: Swift chat, terminal, transcript and diff tests
+      - name: Protocol tests
         run: |
-          swiftc -frontend -parse ClaudeDEV/Overlay/ClaudeDEV/*.swift
-          swiftc Henge/ios/Henge/TerminalScreen.swift ClaudeDEV/Overlay/ClaudeDEV/DEVPrompt.swift ClaudeDEV/Overlay/ClaudeDEV/DEVTranscript.swift ClaudeDEV/Overlay/ClaudeDEV/DiffEngine.swift ClaudeDEV/tests/main.swift -o "${RUNNER_TEMP}/claudedev-tests"
+          swiftc ClaudeDEV/Overlay/ClaudeDEV/CCProtocol.swift ClaudeDEV/tests/main.swift -o "${RUNNER_TEMP}/claudedev-tests"
           "${RUNNER_TEMP}/claudedev-tests"
 
       # fetch_deps.sh copies prebuilt pieces out of a BUILT Husk checkout:
@@ -114,13 +113,13 @@ jobs:
         working-directory: Henge
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
-          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-0.3.0-unsigned.ipa" zsh ios/scripts/package_ipa.sh
+          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-0.4.0-unsigned.ipa" zsh ios/scripts/package_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ClaudeDEV-0.3.0-${{ github.sha }}
-          path: artifacts/ClaudeDEV-0.3.0-unsigned.ipa
+          name: ClaudeDEV-0.4.0-${{ github.sha }}
+          path: artifacts/ClaudeDEV-0.4.0-unsigned.ipa
           if-no-files-found: error
 
       - name: Upload build log

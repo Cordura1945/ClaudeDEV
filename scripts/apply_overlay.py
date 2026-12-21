@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply a versioned ClaudeDEV overlay to a clean copy of Foundry 0.4.0."""
+"""Apply the ClaudeDEV overlay to a clean copy of Foundry 0.4.0."""
 from pathlib import Path
 import argparse, shutil, subprocess, plistlib, hashlib, json
 PIN = "7ab3c5502ed93d11dd6a8534e58d6b7954e82151"
@@ -79,30 +79,59 @@ def apply(root: Path, fixture=False):
                 .tint(DEVStyle.accent)
             }
 ''')
-    change(app, '.onChange(of: showDevTab) { on in if !on && tab == .dev { tab = .claude } }', '''.task { DEVSession.shared.configure(); DEVSession.shared.background(scenePhase == .background) }
+    change(app, '.onChange(of: showDevTab) { on in if !on && tab == .dev { tab = .claude } }', '''.task { ClaudeEngine.shared.configure(); ClaudeEngine.shared.background(scenePhase == .background) }
         .onChange(of: scenePhase) { phase in
-            if phase == .active { DEVSession.shared.background(false); DEVBuildStore.shared.background(false) }
-            else if phase == .background { DEVSession.shared.background(true); DEVBuildStore.shared.background(true) }
+            if phase == .active { ClaudeEngine.shared.background(false); DEVBuildStore.shared.background(false) }
+            else if phase == .background { ClaudeEngine.shared.background(true); DEVBuildStore.shared.background(true) }
         }
         .onReceive(NotificationCenter.default.publisher(for: .devOpenSession)) { _ in tab = .claude }''')
     change(app, 'HengeLog.log("app", "opened with \\(url.absoluteString)")', 'HengeLog.log("app", "opened with scheme \\(url.scheme ?? "unknown")")')
-    # Retain JIT and the actual terminal; only instrument authenticated local events.
+    # The real Claude Code in its headless stream-json mode: the terminal gets a pipe mode (no tty, raw bytes),
+    # and the chat writes JSON lines instead of typing into a screen. Interactive terminal use is unchanged.
     term = "ios/Henge/MacTerminal.swift"
-    change(term, '                args += ["--mcp-config", config.path]', '''                args += ["--mcp-config", config.path]
-                if !args.contains(where: { $0 == "--settings" || $0.hasPrefix("--settings=") }),
-                   let settings = DEVHooks.settings(port: s.port, secret: s.secret, home: Self.home) {
-                    args += ["--settings", settings.path]
-                }''')
+    change(term, "    private(set) var started = false\n", """    private(set) var started = false
+    /// ClaudeDEV: in pipe mode the program's output goes here as raw bytes, not to the screen. Set before start.
+    var rawSink: ((Data) -> Void)?
+    /// ClaudeDEV: what is sent before the program has its input (main thread only).
+    private var pipeQueue: [String]?
+""")
+    change(term, "    fileprivate func output(_ bytes: [UInt8]) {\n", """    fileprivate func output(_ bytes: [UInt8]) {
+        if let sink = rawSink {
+            lock.lock(); lastOutput = ProcessInfo.processInfo.systemUptime; lock.unlock()
+            sink(Data(bytes))
+            return
+        }
+""")
+    change(term, "    func send(_ s: String) {\n", """    func send(_ s: String) {
+        if Thread.isMainThread, pipeQueue != nil { pipeQueue?.append(s); return }
+""")
+    change(term, "    func start(_ app: MacApp, arguments: String) {\n        guard !started else { return }\n        started = true\n",
+           """    func start(_ app: MacApp, arguments: String, argv: [String]? = nil, pipe: Bool = false, extraEnv: [String] = []) {
+        guard !started else { return }
+        started = true
+        if pipe { pipeQueue = [] }
+        henge_tl_term_set_pipe(pipe ? 1 : 0)
+""")
+    change(term, '        env += ["BUN_JSC_useJIT=0", "BUN_OPTIONS=--preload=\\(pre.path)", "CLAUDE_CODE_TMPDIR=\\(tmp)", "DISABLE_AUTOUPDATER=1"]\n',
+           '        env += ["BUN_JSC_useJIT=0", "BUN_OPTIONS=--preload=\\(pre.path)", "CLAUDE_CODE_TMPDIR=\\(tmp)", "DISABLE_AUTOUPDATER=1"]\n        env += extraEnv\n')
+    change(term, "        var args = arguments.split(separator: \" \").map(String.init)\n", "        var args = argv ?? arguments.split(separator: \" \").map(String.init)\n")
     change(term, 'DispatchQueue.main.async { TerminalSession.shared.status = "Ended (\\(code)). Quit Foundry to run it again." }', '''DispatchQueue.main.async {
                     TerminalSession.shared.status = "Ended (\\(code)). Quit ClaudeDEV to run it again."
-                    DEVSession.shared.ended("Prozess beendet (\\(code)).")
+                    MainActor.assumeIsolated { ClaudeEngine.shared.processEnded(code) }
                 }''')
     change(term, '                self.status = rc == 0 ? "" : "Could not start it: \\(why)"', '''                self.status = rc == 0 ? "" : "Could not start it: \\(why)"
-                if rc != 0 { DEVSession.shared.ended("Start fehlgeschlagen (\\(rc)).") }''')
-    change("ios/Henge/ToolServer.swift", '''                if let r = answer(m) { out = r } else { code = 202 }''', '''                if lines[0].hasPrefix("POST /claudedev/events ") {
-                    if body.count <= 262144 && DEVHooks.receive(m) { out = Data("{}".utf8) }
-                    else { code = 400; out = Data("{}".utf8) }
-                } else if let r = answer(m) { out = r } else { code = 202 }''')
+                if rc == 0, let queued = self.pipeQueue { self.pipeQueue = nil; queued.forEach { self.send($0) } }
+                else if rc != 0 { self.pipeQueue = nil; ClaudeEngine.shared.startFailed(why) }''')
+    native = "ios/Henge/Native/henge-tl-term.c"
+    change(native, "static int is_term(int fd) { return fd >= 0 && fd <= 2; }", """/* ClaudeDEV: in pipe mode standard input and output are a plain socket, not a terminal (no echo, no line editing):
+   Claude Code reads --input-format stream-json only from a non-tty stdin. */
+static int pipe_mode;
+void henge_tl_term_set_pipe(int on) { pipe_mode = on != 0; }
+static int is_term(int fd) { return !pipe_mode && fd >= 0 && fd <= 2; }""")
+    change(native, "    cfmakeraw(&tio);\n    tio.c_iflag |= ICRNL;\n    tio.c_oflag |= OPOST | ONLCR;\n    tio.c_lflag |= ECHO | ICANON | ISIG | IEXTEN;\n",
+           "    cfmakeraw(&tio);\n    if (!pipe_mode) {\n        tio.c_iflag |= ICRNL;\n        tio.c_oflag |= OPOST | ONLCR;\n        tio.c_lflag |= ECHO | ICANON | ISIG | IEXTEN;\n    }\n")
+    change("ios/Henge/Native/henge-tl.h", "void henge_tl_term_write(const char *bytes, size_t len);\n",
+           "void henge_tl_term_write(const char *bytes, size_t len);\n/* ClaudeDEV: before henge_tl_term_start, 1 makes standard input/output a plain pipe (no tty), 0 a terminal. */\nvoid henge_tl_term_set_pipe(int on);\n")
     change("ios/Henge/MacApps.swift", "private struct GitHubConnector: View {", "struct GitHubConnector: View {")
     change("ios/Henge/ChatTab.swift", 'guard link.scheme == "henge", link.host == "chat",', 'guard link.scheme == "claudedev", link.host == "chat",')
     change("ios/Henge/JIT/JITSetup.swift", "localdevvpn://enable?scheme=henge", "localdevvpn://enable?scheme=claudedev")
@@ -114,7 +143,7 @@ def apply(root: Path, fixture=False):
     change("ios/project.yml", '          - "AppIcon.icon"','          - "AppIcon.icon"\n          - "ClaudeDEVAssets.xcassets"')
     plist = ios / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
-    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.3.0", CFBundleVersion="3", LSApplicationCategoryType="public.app-category.developer-tools")
+    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.4.0", CFBundleVersion="4", LSApplicationCategoryType="public.app-category.developer-tools")
     info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = ["claudedev"]
     info.pop("LSSupportsGameMode", None); info.pop("GCSupportsGameMode", None)
     if (ios / "ClaudeDEV").exists() or (ios / "ClaudeDEVAssets.xcassets").exists():
@@ -123,7 +152,7 @@ def apply(root: Path, fixture=False):
     plist.write_bytes(plistlib.dumps(info, sort_keys=False))
     shutil.copytree(HERE / "Overlay/ClaudeDEV", ios / "ClaudeDEV")
     shutil.copytree(HERE / "Overlay/ClaudeDEVAssets.xcassets", ios / "ClaudeDEVAssets.xcassets")
-    print("ClaudeDEV 0.3.0 overlay applied to", root)
+    print("ClaudeDEV 0.4.0 overlay applied to", root)
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkout", type=Path)

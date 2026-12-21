@@ -13,7 +13,7 @@ struct DEVWorkspaceView: View {
     @ObservedObject private var build = DEVBuildStore.shared
     @State private var showShared = false
     @State private var sharedFiles: [URL] = []
-    @ObservedObject private var runtime = DEVSession.shared
+    @ObservedObject private var runtime = ClaudeEngine.shared
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -160,7 +160,7 @@ private struct DEVFilesView: View {
 private struct DEVEditorView: View {
     let root: URL
     let file: URL
-    @ObservedObject private var runtime = DEVSession.shared
+    @ObservedObject private var runtime = ClaudeEngine.shared
     @ObservedObject private var build = DEVBuildStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var content = ""
@@ -173,7 +173,7 @@ private struct DEVEditorView: View {
     @State private var showFind = false
     @State private var discard = false
     private var changed: Bool { content != original }
-    private var canEdit: Bool { !build.busy && (!TerminalSession.shared.started || runtime.phase == .exited) }
+    private var canEdit: Bool { !build.busy && (!TerminalSession.shared.started || runtime.isExited) }
     var body: some View {
         VStack(spacing: 0) {
             if loaded {

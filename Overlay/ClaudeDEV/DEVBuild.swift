@@ -61,7 +61,7 @@ final class DEVBuildStore: ObservableObject {
         status = ok ? .success : .failure
         output = result.count > 180_000 ? "… (Ausgabe gekürzt)\n" + String(result.suffix(180_000)) : result
         defaults.set(false, forKey: "claudedev.build.running")
-        DEVSession.shared.reportBuild(ok: ok, importing: importing)
+        ClaudeEngine.shared.reportBuild(ok: ok, importing: importing)
         finishBackground()
     }
     func background(_ isBackground: Bool) {

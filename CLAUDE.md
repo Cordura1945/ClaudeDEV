@@ -1,0 +1,12 @@
+# ClaudeDEV – notes for Claude
+
+Overlay repo: patches a pinned Foundry (Tomba247/Henge @ 7ab3c55) and adds Overlay/ClaudeDEV/*.swift.
+
+- Chat = real Claude Code in headless stream-json mode (`CCEngine.swift` starts it, `CCProtocol.swift` folds the
+  stream into items). No terminal scraping. Foundry gets a pipe mode in henge-tl-term.c (stdin must not be a tty).
+- One program per app launch (Foundry): new chat = `/clear`, resume = `--resume` at start only.
+- Tests: `python3 tests/test_overlay.py <Foundry checkout>`; protocol: `swiftc Overlay/ClaudeDEV/CCProtocol.swift tests/main.swift`.
+  On the phone: Projects/ClaudeDEV-ProtoTest (tool) and Projects/ClaudeDEV-Check (stubs, compile check; `sh sync.sh` first).
+- IPA: GitHub Actions "Build ClaudeDEV IPA" (manual). The full Foundry build cannot run on the phone (kit/ missing).
+- Safety: permissions only on an explicit tap; no secrets in logs (OAuth token only in Keychain + process env).
+- UI language German, Du-Form; colors only from DEVStyle (Claudia palette).
