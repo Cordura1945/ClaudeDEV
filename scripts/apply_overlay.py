@@ -28,30 +28,57 @@ def apply(root: Path, fixture=False):
     app = "ios/Henge/HengeApp.swift"
     change(app, '        Desk.applyBars() // before the first tab bar is made', '''        Desk.applyBars() // before the first tab bar is made
         UserDefaults.standard.register(defaults: [MacAppsFeature.key: true])''')
-    change(app, '''                ClaudeTabView()
-                    .tabItem { Label("Claude", systemImage: "terminal") }''', '''                DEVChatView()
-                    .tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }''')
-    change(app, '''                ChatTabView()
+    change(app, '''            TabView(selection: $tab) {
+                ClaudeTabView()
+                    .tabItem { Label("Claude", systemImage: "terminal") }
+                    .tag(Tab.claude)
+                ChatTabView()
                     .tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }
                     .tag(Tab.chat)
                 if showDevTab {
                     DevModeView()
                         .tabItem { Label("Dev", systemImage: "hammer") }
                         .tag(Tab.dev)
-                }''', '''                DEVWorkspaceView()
-                    .tabItem { Label("Projekte", systemImage: "folder") }
-                    .tag(Tab.dev)
-                NavigationStack { DEVSetupView() }
-                    .tabItem { Label("Einrichtung", systemImage: "gearshape") }
-                    .tag(Tab.settings)
-                ChatTabView()
-                    .tabItem { Label("API-Chat", systemImage: "network") }
-                    .tag(Tab.chat)''')
-    change(app, '''                SettingsView()
+                }
+                HomeView(running: $running, tab: $tab)
+                    .tabItem { Label("Macs", systemImage: "macwindow") }
+                    .tag(Tab.macs)
+                InstallView()
+                    .tabItem { Label("Install", systemImage: "arrow.down.circle") }
+                    .tag(Tab.install)
+                SettingsView()
                     .tabItem { Label("Settings", systemImage: "gearshape") }
                     .tag(Tab.settings)
-''', '')
-    change(app, '.tint(Desk.accentLight)', '.tint(DEVStyle.accent)')
+            }
+            .tint(Desk.accentLight)
+''', '''            DEVChatView(openDestination: { tab = $0 })
+                .opacity(tab == .claude ? 1 : 0)
+                .allowsHitTesting(tab == .claude)
+                .accessibilityHidden(tab != .claude)
+            if tab != .claude {
+                VStack(spacing: 0) {
+                    HStack {
+                        Button { tab = .claude } label: {
+                            Label("Chat", systemImage: "chevron.left")
+                                .font(.subheadline.weight(.medium))
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 19).padding(.vertical, 9)
+                    .background(DEVStyle.canvas)
+                    switch tab {
+                    case .dev: DEVWorkspaceView()
+                    case .settings: NavigationStack { DEVSetupView() }
+                    case .chat: ChatTabView()
+                    case .macs: HomeView(running: $running, tab: $tab)
+                    case .install: InstallView()
+                    case .claude: EmptyView()
+                    }
+                }
+                .background(DEVStyle.canvas.ignoresSafeArea())
+                .tint(DEVStyle.accent)
+            }
+''')
     change(app, '.onChange(of: showDevTab) { on in if !on && tab == .dev { tab = .claude } }', '''.task { DEVSession.shared.configure(); DEVSession.shared.background(scenePhase == .background) }
         .onChange(of: scenePhase) { phase in
             if phase == .active { DEVSession.shared.background(false); DEVBuildStore.shared.background(false) }
@@ -87,7 +114,7 @@ def apply(root: Path, fixture=False):
     change("ios/project.yml", '          - "AppIcon.icon"','          - "AppIcon.icon"\n          - "ClaudeDEVAssets.xcassets"')
     plist = ios / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
-    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.1.0", CFBundleVersion="1", LSApplicationCategoryType="public.app-category.developer-tools")
+    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.2.0", CFBundleVersion="2", LSApplicationCategoryType="public.app-category.developer-tools")
     info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = ["claudedev"]
     info.pop("LSSupportsGameMode", None); info.pop("GCSupportsGameMode", None)
     if (ios / "ClaudeDEV").exists() or (ios / "ClaudeDEVAssets.xcassets").exists():
@@ -96,7 +123,7 @@ def apply(root: Path, fixture=False):
     plist.write_bytes(plistlib.dumps(info, sort_keys=False))
     shutil.copytree(HERE / "Overlay/ClaudeDEV", ios / "ClaudeDEV")
     shutil.copytree(HERE / "Overlay/ClaudeDEVAssets.xcassets", ios / "ClaudeDEVAssets.xcassets")
-    print("ClaudeDEV 0.1.0 overlay applied to", root)
+    print("ClaudeDEV 0.2.0 overlay applied to", root)
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkout", type=Path)

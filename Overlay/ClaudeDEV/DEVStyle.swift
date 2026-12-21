@@ -11,11 +11,18 @@ extension Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(devHex: dark) : UIColor(devHex: light) })
     }
 }
+
+/// Visual language of the user's Claudia project, applied only to the frontend.
 enum DEVStyle {
-    static let canvas = Color.devDynamic(light: 0xF5F6F8, dark: 0x11151D)
-    static let surface = Color.devDynamic(light: 0xFFFFFF, dark: 0x1B2230)
-    static let accent = Color.devDynamic(light: 0x166B66, dark: 0x81DBCA)
-    static let line = Color.devDynamic(light: 0xDEE3E8, dark: 0x303C4B)
+    static let canvas = Color.devDynamic(light: 0xFAF9F5, dark: 0x1F1E1D)
+    static let sidebar = Color.devDynamic(light: 0xF3F1EA, dark: 0x262624)
+    static let surface = Color.devDynamic(light: 0xFFFFFF, dark: 0x30302E)
+    static let bubble = Color.devDynamic(light: 0xEFECE3, dark: 0x393937)
+    static let code = Color.devDynamic(light: 0xF4F2EC, dark: 0x262624)
+    static let line = Color.devDynamic(light: 0xE3DFD4, dark: 0x45443F)
+    static let ink = Color.devDynamic(light: 0x1F1E1D, dark: 0xF2F0E8)
+    static let muted = Color.devDynamic(light: 0x6F6D66, dark: 0xA6A39A)
+    static let accent = Color.devDynamic(light: 0xC96442, dark: 0xD97757)
     static let amber = Color.devDynamic(light: 0x9D5507, dark: 0xF4B774)
 }
 extension View {

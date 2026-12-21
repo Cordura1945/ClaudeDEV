@@ -113,13 +113,13 @@ jobs:
         working-directory: Henge
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
-          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-0.1.0-unsigned.ipa" zsh ios/scripts/package_ipa.sh
+          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-0.2.0-unsigned.ipa" zsh ios/scripts/package_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ClaudeDEV-0.1.0-${{ github.sha }}
-          path: artifacts/ClaudeDEV-0.1.0-unsigned.ipa
+          name: ClaudeDEV-0.2.0-${{ github.sha }}
+          path: artifacts/ClaudeDEV-0.2.0-unsigned.ipa
           if-no-files-found: error
 
       - name: Upload build log

@@ -1,10 +1,13 @@
-# Geräte-Abnahme · 0.1.0
+# Geräte-Abnahme · 0.2.0
 
 Erst nach erfolgreichem Xcode-Build und Installation durchführen.
 Jede Zeile muss mit dem tatsächlich beobachteten Ergebnis dokumentiert werden.
 
 | Bereich | Test | Erwartung |
 |---|---|---|
+| Oberfläche | Helles und dunkles Design, Seitenmenü, Chat, Tastatur, lange Antwort, Suche | Warme Claudia-Farben; keine untere Tableiste; freie Antworten; keine abgeschnittenen Bedienelemente |
+| Navigation | Projekte, Einrichtung, API-Chat, VM und Installation aus Menü öffnen; zurück zum Chat | Aktive Sitzung bleibt erhalten; alle bisherigen Werkzeuge erreichbar |
+| Update | Bestehende ClaudeDEV 0.1.0 mit gleicher Signatur und Bundle-ID aktualisieren | Importierte Programme, Toolchain und Projekte bleiben vorhanden |
 | Installation | Original Foundry installiert lassen, ClaudeDEV signieren/installieren | Zwei getrennte Apps; Daten von Foundry bleiben unverändert |
 | JIT | JIT aktivieren, Log prüfen, wiederholen nach Neustart | Original-Runtime meldet funktionierenden JIT-Selbsttest; keine Crash-Schleife |
 | CLI | Eigene kompatible Claude-Code-Datei importieren | Wird als ausführbar erkannt, Start zeigt echte CLI |

@@ -1,4 +1,4 @@
-# ClaudeDEV · 0.1.0 – Entwicklungsstand
+# ClaudeDEV · 0.2.0 – Entwicklungsstand
 
 Eigenständige native iPhone-Oberfläche für Claude Code, auf Basis von Foundry 0.4.0.
 Nicht offiziell mit Anthropic verbunden. Foundry, Henge und deren Abhängigkeiten
@@ -11,8 +11,10 @@ physischen iPhone stehen noch aus.
 
 ## Funktionsstand
 
-- Neue SwiftUI-Oberfläche im Stil eines eigenständigen mobilen IDE-Studios
-  (Hell/Dunkel, petrolfarbene Akzente, Arbeitsbereich, eigene App-Ikone).
+- Neue SwiftUI-Oberfläche basierend auf dem eigenen Claudia-Design des
+  Auftraggebers: warme Hell-/Dunkelfarben, seitliches Menü mit echtem Verlauf,
+  freie Chat-Antworten, kompakter Composer und einklappbare Werkzeugaktivität.
+  Die bestehende Runtime, JIT, Toolchain und Terminal-Schnittstelle bleiben unverändert.
 - Echter Foundry-Claude-Code-Prozess, unverändert in seiner grundlegenden
   JIT-/Translator-Architektur. Kein API-Ersatz, keine emulierten Antworten.
 - Chatansicht aus lokalem Claude-JSONL-Verlauf, Markdown-Text, kopierbare
@@ -86,7 +88,7 @@ riesigen, unvollständigen Engine-Ordner.
    verursachen. Die Runner-Bezeichnung `xcode-27` ist aus dem gepinnten
    Foundry-Rezept übernommen; bei Nichtverfügbarkeit entsprechend anpassen.
 5. Der Workflow läuft Swift-Tests, kompiliert Foundry + Overlay und stellt bei
-   Erfolg das Artefakt **ClaudeDEV-0.1.0-unsigned.ipa** im ZIP bereit.
+   Erfolg das Artefakt **ClaudeDEV-0.2.0-unsigned.ipa** im ZIP bereit.
    Bei einem Fehler gibt es keinen scheinbar erfolgreichen alten Build;
    die Build-Protokolle werden separat als Artefakt abgelegt.
 6. Erst bei wirklich erfolgreichem Build: IPA in Dateien entpacken und mit
@@ -114,7 +116,7 @@ Es ändert ausschließlich den ausdrücklich angegebenen, frischen Checkout.
 4. Chat → Claude Code starten. Über die wirkliche CLI anmelden, Vertrauens-
    /Freigabedialoge lesen. Modell via `/model` wählen. Wenn das Terminal den
    normalen Prompt zeigt, schließen (nicht die App beenden), auf
-   »Terminal ist bereit – Chat freigeben« tippen.
+   »Chat freigeben → Bestätigen« tippen.
 5. Wenn keine Sitzungsereignisse eintreffen: Terminal weiterverwenden und
    Claude-Code-Version plus henge.log prüfen. Keine Rechtevergabe automatisieren.
 6. Optional Mitteilungen in Einrichtung erlauben. Einen kleinen Testauftrag

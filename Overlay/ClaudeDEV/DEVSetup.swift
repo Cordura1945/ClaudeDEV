@@ -41,9 +41,9 @@ struct DEVSetupView: View {
             }
             Section("System") {
                 Button("Foundry-Runtime-Einstellungen") { showSystem = true }
-                Text("ClaudeDEV 0.1.0 · unabhängige Oberfläche auf Foundry 0.4.0 (GPL). Keine offizielle Anthropic-App.").font(.caption).foregroundStyle(.secondary)
+                Text("ClaudeDEV 0.2.0 · unabhängige Oberfläche auf Foundry 0.4.0 (GPL). Keine offizielle Anthropic-App.").font(.caption).foregroundStyle(.secondary)
             }
-        }.navigationTitle("Einrichtung").tint(DEVStyle.accent)
+        }.scrollContentBackground(.hidden).background(DEVStyle.canvas).navigationTitle("Einrichtung").tint(DEVStyle.accent)
             .sheet(isPresented: $showApps, onDismiss: reload) { MacAppsView() }
             .sheet(isPresented: $showGitHub) {
                 NavigationStack {
