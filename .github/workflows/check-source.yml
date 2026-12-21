@@ -23,3 +23,5 @@ jobs:
         run: |
           swiftc --version
           python3 ClaudeDEV/tests/test_chat.py Henge
+          swiftc Henge/ios/Henge/TerminalScreen.swift ClaudeDEV/Overlay/ClaudeDEV/DEVPrompt.swift ClaudeDEV/Overlay/ClaudeDEV/DEVTranscript.swift ClaudeDEV/Overlay/ClaudeDEV/DiffEngine.swift ClaudeDEV/tests/main.swift -o "${RUNNER_TEMP}/claudedev-tests"
+          "${RUNNER_TEMP}/claudedev-tests"

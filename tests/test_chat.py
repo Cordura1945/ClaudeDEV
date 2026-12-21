@@ -97,7 +97,11 @@ checks = r'''
         bridge.begin(.newChat,entries:[]); cli.paint("/clear"); advance(); advance()
         event("SessionStart",sid:UUID().uuidString); cli.paint(); advance(); advance()
         precondition(bridge.switched == 1)
-        bridge.begin(.resume(id.lowercased()),entries:[]); cli.paint("/resume " + id.lowercased()); advance(); advance()
+        advance() // sample the stable, empty editor again before painting a reply
+        bridge.begin(.resume(id.lowercased()),entries:[])
+        precondition(cli.writes.last == "/resume " + id.lowercased())
+        cli.paint("/resume " + id.lowercased()); advance(); advance()
+        precondition(cli.writes.last == "\r")
         event("SessionStart"); cli.paint(); advance(); advance()
         precondition(bridge.switched == 2)
         print("Chat delivery, duplicate, permission, resume menu, transcript replay, timeout, interruption, model and session tests passed")
