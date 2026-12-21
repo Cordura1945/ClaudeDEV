@@ -1,0 +1,29 @@
+# Geräte-Abnahme · 0.1.0
+
+Erst nach erfolgreichem Xcode-Build und Installation durchführen.
+Jede Zeile muss mit dem tatsächlich beobachteten Ergebnis dokumentiert werden.
+
+| Bereich | Test | Erwartung |
+|---|---|---|
+| Installation | Original Foundry installiert lassen, ClaudeDEV signieren/installieren | Zwei getrennte Apps; Daten von Foundry bleiben unverändert |
+| JIT | JIT aktivieren, Log prüfen, wiederholen nach Neustart | Original-Runtime meldet funktionierenden JIT-Selbsttest; keine Crash-Schleife |
+| CLI | Eigene kompatible Claude-Code-Datei importieren | Wird als ausführbar erkannt, Start zeigt echte CLI |
+| Anmeldung | Im Terminal anmelden und Konto/Modell prüfen | Account funktioniert; kein Ersatz durch API-Anbieter |
+| Hooks | Start und Testprompt, Terminal schließen, Chat freigeben | Echte User-/Assistant-JSONL-Einträge; Stop ändert Status |
+| Berechtigungen | Eine absichtlich freigabepflichtige, harmlose Testaktion anfordern | Native Eingabe gesperrt; CLI zeigt echte Frage; keine automatische Zustimmung |
+| Bilder/Dateien | Test-PNG, Textdatei und Bild aus Fotos auswählen | Pfade sichtbar; erst beim Senden an CLI übergeben |
+| Archiv | App schließen, neu öffnen; letzte Sitzung lesen und fortsetzen | Vorherige Texte sichtbar; keine automatisch wiederholten Befehle |
+| Editor | Test-Swift-Datei öffnen, ändern, Diff, sichern; andere App schreibt Datei | Konflikt verhindert Überschreiben; eigene Änderungen bleiben zum Kopieren |
+| GitHub | Öffentliches kleines Testrepo importieren, vorhandenen Zielordner erneut wählen | Import funktioniert; vorhandener Ordner wird nicht überschrieben |
+| Build | Minimalprojekt mit kompatibler Toolchain bauen, absichtlichen Fehler einfügen | Tatsächlicher Erfolg/Fehler; keine veraltete IPA als Erfolg |
+| Hintergrund | Einen Antwortdurchlauf starten, zu anderer App wechseln | Solange Prozess aktiv: Abschlussmeldung; kein Versprechen bei iOS-Suspension |
+| Prozessende | App während Testlauf komplett beenden | Beim Neustart Unterbrechung sichtbar; kein automatischer erneuter Auftrag |
+| Datenschutz | Benachrichtigung ansehen, fremden Transcript-Pfad simulieren | Keine privaten Prompts in Meldungen, keine Lesefreigabe außerhalb des Transcript-Ordners |
+
+## Nächste Ausbaustufe
+
+Echter Remote-Runner ist separat zu entwerfen: dauerhaft laufender Host,
+Authentifizierung pro Gerät, verschlüsselte Verbindungen, eng begrenzte
+Projektzugriffe, Job-IDs, Abbruch, keine Doppel-Ausführung, APNs-Berechtigung
+und Service-Schlüssel. Kein Server und keine Kosten ohne ausdrückliche
+Freigabe. Live Activities sollen nur tatsächliche Aufträge anzeigen.
