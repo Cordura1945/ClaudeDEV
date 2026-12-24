@@ -262,9 +262,10 @@ struct CCDiffView: View {
                     }
                 }
                 if diff.lines.count > 400 { Text("… \(diff.lines.count - 400) weitere Zeilen").font(.caption).foregroundStyle(DEVStyle.muted).padding(6) }
-            }.padding(.vertical, 6)
+            }.padding(.vertical, 6).fixedSize(horizontal: true, vertical: true) // every row as wide as the longest
         }
         .background(DEVStyle.code, in: RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
     }
     private func row(_ mark: String, _ text: String, _ color: Color?) -> some View {
         HStack(spacing: 6) {
@@ -275,7 +276,6 @@ struct CCDiffView: View {
         .padding(.horizontal, 8).padding(.vertical, 1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color.map { $0.opacity(0.12) } ?? Color.clear)
-        .fixedSize(horizontal: true, vertical: true)
     }
 }
 
@@ -429,7 +429,7 @@ struct CCPermissionCard: View {
     private func pill(_ title: String, prominent: Bool = false) -> some View {
         Text(title).font(.system(size: 15, weight: .semibold))
             .foregroundStyle(prominent ? Color.white : DEVStyle.ink)
-            .padding(.horizontal, 14).frame(minHeight: 38)
+            .padding(.horizontal, 12).frame(minHeight: 38)
             .background(prominent ? DEVStyle.accent : DEVStyle.bubble, in: Capsule())
     }
 }

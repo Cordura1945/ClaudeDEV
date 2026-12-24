@@ -156,7 +156,7 @@ struct DEVChatView: View {
                         .accessibilityHint(resume)
                 }
                 setupHint.padding(.top, 10)
-                if !engine.hasStarted && projects.count > 1 && engine.pendingResume == nil { projectMenu }
+                if !engine.hasStarted && projects.count > 1 && engine.pendingResume == nil { projectMenu.padding(.top, 12) }
             }
             .padding(.horizontal, 28).padding(.vertical, 20)
             .frame(maxWidth: .infinity, minHeight: area.size.height)
@@ -274,7 +274,7 @@ struct DEVChatView: View {
                 }
                 .coordinateSpace(name: "chat")
                 .scrollDismissesKeyboard(.interactively)
-                .defaultScrollAnchor(.bottom)
+                .modifier(CCStartAtEnd())
                 .onPreferenceChange(CCBottomKey.self) { y in
                     let now = y < viewport.size.height + 80
                     if now != atBottom { atBottom = now }
@@ -645,6 +645,14 @@ struct DEVChatView: View {
             importing = false
             if result.failed > 0 { alert = "\(result.failed) Bild(er) konnten nicht geladen werden." }
         }
+    }
+}
+
+/// Opens at the newest message; a chat that is shorter than the screen starts at the top.
+private struct CCStartAtEnd: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) { content.defaultScrollAnchor(.bottom).defaultScrollAnchor(.top, for: .alignment) }
+        else { content.defaultScrollAnchor(.bottom) }
     }
 }
 

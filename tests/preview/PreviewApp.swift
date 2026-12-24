@@ -20,12 +20,16 @@ struct PreviewRoot: View {
         .task {
             let engine = ClaudeEngine.shared
             if Script.scene == "selftest" { await SelfTest.run(); return }
+            engine.configure()
             try? await Task.sleep(for: .milliseconds(400))
             switch Script.scene {
             case "chat", "permission": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
             case "plan", "question": engine.send("Ich hätte gern ein Widget für die Wetter-App.", attachments: [])
             default: break
             }
+            // Tells run.sh that the picture can be taken.
+            try? await Task.sleep(for: .seconds(3))
+            try? Data().write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("ready"))
         }
     }
 }
@@ -33,6 +37,7 @@ struct PreviewRoot: View {
 enum Demo {
     static func files() {
         let fm = FileManager.default
+        for k in [ClaudeEngine.resumeKey, ClaudeEngine.interruptedKey] { UserDefaults.standard.removeObject(forKey: k) } // each scene is new
         for p in ["Wetter", "Notizen", "Pixel-Editor"] { try? fm.createDirectory(at: TerminalSession.projects.appendingPathComponent(p), withIntermediateDirectories: true) }
         let chats = [("Wetter", "Mach die Temperatur größer und lass sie sich weich ändern", 600.0), ("Wetter", "Widget mit den nächsten vier Stunden", 7200),
                      ("Notizen", "Suche in allen Notizen, auch in Anhängen", 90000), ("Pixel-Editor", "Warum stürzt die App beim Export ab?", 260000)]
