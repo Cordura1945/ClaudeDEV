@@ -760,7 +760,7 @@ struct CCDrawer: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(s.title).font(.system(size: 15)).lineLimit(1)
-                                Text(s.project + " · " + s.date.formatted(.relative(presentation: .named)))
+                                Text(s.project + " · " + s.date.formatted(Date.RelativeFormatStyle(presentation: .named, locale: Locale(identifier: "de_DE"))))
                                     .font(.system(size: 12)).foregroundStyle(DEVStyle.muted).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
