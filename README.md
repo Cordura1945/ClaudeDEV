@@ -100,6 +100,7 @@ Fertig. Probier zum Beispiel: *„Lege einen Ordner Hallo an und schreib eine kl
 
 | Problem | Lösung |
 |---|---|
+| Der Build endet nach 15 Minuten ohne Protokoll | GitHub hatte keinen freien Mac. Im Lauf auf **Re-run jobs** tippen. |
 | „JIT ist aus“ | JIT nach jedem App-Start neu aktivieren |
 | „In diesem App-Start lief schon ein anderes Programm“ | App ganz schließen und neu öffnen. Chat und Terminal gehen nicht im selben Start. |
 | Die erste Antwort dauert lange | Claude Code startet auf dem iPhone langsamer als am Computer. Danach geht es schneller. |

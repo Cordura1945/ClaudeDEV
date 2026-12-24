@@ -51,6 +51,7 @@ ClaudeDEV is a native interface for [Claude Code](https://code.claude.com/docs/e
 ## Good to know
 
 - One program per app launch: chat and terminal cannot run in the same launch, and an older chat can only be resumed before the first message.
+- If the build ends after 15 minutes without a log, GitHub had no free Mac. Choose *Re-run jobs*.
 - iOS pauses apps in the background. Keep ClaudeDEV open for long tasks.
 - Chats, projects and sign-in stay on your device. ClaudeDEV has no server. What you write and what Claude reads goes to Anthropic through Claude Code.
 
