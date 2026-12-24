@@ -19,7 +19,7 @@ app="$build/Build/Products/Debug-iphonesimulator/Preview.app"
 id=com.claudedev.preview
 xcrun simctl install "$device" "$app"
 xcrun simctl launch --console-pty "$device" $id selftest | tee "$out/selftest.log" || true
-grep -q "SELFTEST OK" "$out/selftest.log"
+passed=0; grep -q "SELFTEST OK" "$out/selftest.log" || passed=1
 xcrun simctl uninstall "$device" $id; xcrun simctl install "$device" "$app" # nothing left over from the test
 xcrun simctl status_bar "$device" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 shot() { # scene, appearance
@@ -33,3 +33,4 @@ shot empty dark; shot empty dark # the first start after installing is slow
 shot empty light; shot chat dark; shot chat light; shot permission dark; shot permission light
 shot plan light; shot question dark; shot drawer dark; shot settings light; shot workspace dark; shot setup dark
 ls "$out"
+exit $passed

@@ -65,8 +65,8 @@ enum Demo {
         try? #"{"type":"user","cwd":"/old/Documents/Projects/My-App","message":{"role":"user","content":"Früher"}}"#.appending("\n").write(to: file, atomically: true, encoding: .utf8)
         d.set(a, forKey: ClaudeEngine.interruptedKey)
         e.configure()
-        await settle()
-        check(e.items.count == 1 && e.sessionID == a, "interrupted chat restored")
+        for _ in 0..<25 where e.items.isEmpty { await settle() } // the first read right after installing is slow
+        check(e.items.count == 1 && e.sessionID == a, "interrupted chat restored: \(e.items.count) \(e.sessionID ?? "nil")")
         check(e.send("Weiter", attachments: []), "sent")
         check(t.argv.contains("--resume") && t.argv.contains(a), "started with --resume")
         check(t.cwd == project.path, "in the chat's folder: \(t.cwd ?? "nil")")
