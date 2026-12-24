@@ -307,7 +307,7 @@ struct CCPermissionCard: View {
         switch permission.state {
         case .pending: EmptyView()
         case .allowed: Label("Erlaubt", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
-        case .allowedAlways: Label("Immer erlaubt (diese Sitzung)", systemImage: "checkmark.seal").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
+        case .allowedAlways: Label("Immer erlaubt", systemImage: "checkmark.seal").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
         case .denied: Label("Abgelehnt", systemImage: "xmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
         case .cancelled: Label("Nicht mehr nötig", systemImage: "minus.circle").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
         }
@@ -348,7 +348,7 @@ struct CCPermissionCard: View {
     /// Once decided, one line is enough: the tool's own card shows the rest.
     private var decidedTool: some View {
         HStack(spacing: 8) {
-            stateLine
+            stateLine.fixedSize()
             Text(permission.title).font(.footnote).foregroundStyle(DEVStyle.muted).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 0)
         }

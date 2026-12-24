@@ -23,7 +23,7 @@ struct PreviewRoot: View {
             engine.configure()
             try? await Task.sleep(for: .milliseconds(400))
             switch Script.scene {
-            case "chat", "permission": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
+            case "chat", "permission", "table": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
             case "plan", "question": engine.send("Ich hätte gern ein Widget für die Wetter-App.", attachments: [])
             default: break
             }

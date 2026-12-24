@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.5.1
+
+- Behoben: In Tabellen mit längerem Text überlappten die Zeilen
+- Freigabezeile „Immer erlaubt“ passt in eine Zeile
+- Die Meldung zur fehlenden Toolchain nennt den richtigen Ordner
+
 ## 0.5.0
 
 **Neu**

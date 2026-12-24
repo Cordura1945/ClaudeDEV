@@ -5,7 +5,7 @@ import argparse, shutil, subprocess, plistlib, hashlib, json
 PIN = "7ab3c5502ed93d11dd6a8534e58d6b7954e82151"
 HERE = Path(__file__).resolve().parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-BUILD = "5"  # raise with every release, or iOS may refuse to install over the old one
+BUILD = "6"  # raise with every release, or iOS may refuse to install over the old one
 def apply(root: Path, fixture=False):
     root = root.resolve()
     ios = root / "ios/Henge"
@@ -138,6 +138,8 @@ static int is_term(int fd) { return !pipe_mode && fd >= 0 && fd <= 2; }""")
            "    cfmakeraw(&tio);\n    if (!pipe_mode) {\n        tio.c_iflag |= ICRNL;\n        tio.c_oflag |= OPOST | ONLCR;\n        tio.c_lflag |= ECHO | ICANON | ISIG | IEXTEN;\n    }\n")
     change("ios/Henge/Native/henge-tl.h", "void henge_tl_term_write(const char *bytes, size_t len);\n",
            "void henge_tl_term_write(const char *bytes, size_t len);\n/* ClaudeDEV: before henge_tl_term_start, 1 makes standard input/output a plain pipe (no tty), 0 a terminal. */\nvoid henge_tl_term_set_pipe(int on);\n")
+    for name in ("ProjectMaker", "ProjectTools"):
+        change(f"ios/Henge/{name}.swift", "There is no toolchain: Files > Foundry > Projects needs", "There is no toolchain: Files > ClaudeDEV > Projects needs")
     change("ios/Henge/MacApps.swift", "private struct GitHubConnector: View {", "struct GitHubConnector: View {")
     change("ios/Henge/ChatTab.swift", 'guard link.scheme == "henge", link.host == "chat",', 'guard link.scheme == "claudedev", link.host == "chat",')
     change("ios/Henge/JIT/JITSetup.swift", "localdevvpn://enable?scheme=henge", "localdevvpn://enable?scheme=claudedev")

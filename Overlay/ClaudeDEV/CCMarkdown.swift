@@ -114,28 +114,57 @@ struct CCTable: View {
     let rows: [[String]]
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
-                GridRow {
-                    ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                        Text(CCMarkdown.inline(cell, size: 14)).font(.system(size: 14, weight: .semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 8)
-                            .frame(minWidth: 70, maxWidth: 260, alignment: .leading)
-                    }
-                }.background(DEVStyle.bubble)
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    Divider().gridCellUnsizedAxes(.horizontal)
-                    GridRow {
-                        ForEach(0..<header.count, id: \.self) { i in
-                            Text(CCMarkdown.inline(i < row.count ? row[i] : "", size: 14)).font(.system(size: 14))
-                                .padding(.horizontal, 10).padding(.vertical, 8)
-                                .frame(minWidth: 70, maxWidth: 260, alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+            CCTableLayout(columns: max(1, header.count)) {
+                ForEach(Array(header.enumerated()), id: \.offset) { _, text in
+                    cell(text, weight: .semibold).background(DEVStyle.bubble)
+                }
+                ForEach(0..<(rows.count * header.count), id: \.self) { n in
+                    let row = rows[n / header.count], column = n % header.count
+                    cell(column < row.count ? row[column] : "", weight: .regular)
+                        .overlay(alignment: .top) { Rectangle().fill(DEVStyle.line).frame(height: 1) }
                 }
             }
-            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(DEVStyle.line, lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(DEVStyle.line, lineWidth: 1))
+        }
+        .defaultScrollAnchor(.leading)
+    }
+    private func cell(_ text: String, weight: Font.Weight) -> some View {
+        Text(CCMarkdown.inline(text, size: 14)).font(.system(size: 14, weight: weight))
+            .textSelection(.enabled)
+            .padding(.horizontal, 10).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+/// Columns as wide as their longest text (within limits), rows as high as their highest cell at that width.
+/// A Grid in a horizontal scroll view measures wrapped text as one line, and its rows overlap.
+struct CCTableLayout: Layout {
+    let columns: Int
+    private func measure(_ cells: Subviews) -> (widths: [CGFloat], heights: [CGFloat]) {
+        var widths = [CGFloat](repeating: 70, count: columns)
+        for (i, c) in cells.enumerated() { widths[i % columns] = max(widths[i % columns], min(240, c.sizeThatFits(.unspecified).width.rounded(.up))) }
+        var heights = [CGFloat](repeating: 0, count: (cells.count + columns - 1) / columns)
+        for (i, c) in cells.enumerated() {
+            let size = c.sizeThatFits(ProposedViewSize(width: widths[i % columns], height: nil))
+            heights[i / columns] = max(heights[i / columns], size.height.rounded(.up))
+        }
+        return (widths, heights)
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let m = measure(subviews)
+        return CGSize(width: m.widths.reduce(0, +), height: m.heights.reduce(0, +))
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let m = measure(subviews)
+        var y = bounds.minY
+        for row in m.heights.indices {
+            var x = bounds.minX
+            for column in 0..<columns where row * columns + column < subviews.count {
+                subviews[row * columns + column].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: m.widths[column], height: m.heights[row]))
+                x += m.widths[column]
+            }
+            y += m.heights[row]
         }
     }
 }

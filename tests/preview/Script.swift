@@ -37,6 +37,9 @@ enum Script {
             tool("t3", "Bash", #"{"command":"make ipa","description":"App bauen"}"#, output: "Built Wetter.ipa (1.8 MB)")
             text("Die Temperatur ist jetzt groß und **animiert**, wenn sie sich ändert:\n\n```swift\nText(temp, format: .number)\n    .contentTransition(.numericText()) // weiches Umblättern\n```\n\n- `WeatherView.swift` angepasst\n- App gebaut, die IPA liegt in **Shared**")
             result(cost: 0.041)
+        case "table":
+            text("Alle Schritte haben geklappt.\n\n| Schritt | Ergebnis |\n|---|---|\n| Prüfen | `clang` 21.0.0 und `iPhoneOS.sdk` sind vorhanden. |\n| EXE-Test | Die EXE wurde gebaut (321 KB) und danach gelöscht. Ob sie unter Windows startet, ist damit nicht geprüft. |\n| `nbash` und `install` | Neu gebaut, kurz getestet und in `Toolchain/bin-next` ersetzt. |\n| Zwei Textdateien | Schon da. |\n\nDanach geht der Text weiter.")
+            result(cost: 0.02)
         case "permission":
             text("Ich lege die neue Schriftgröße direkt in der Ansicht fest.")
             tool("t2", "Edit", edit)
