@@ -10,9 +10,8 @@
   https://github.com/Leviidev/Husk (gepinnt).
   Ihre jeweiligen Lizenz- und Copyright-Hinweise bleiben erhalten.
 - `CodeEditor.swift`, `SyntaxHighlighter.swift`, `DiffEngine.swift`:
-  aus der vom Eigentümer für diesen Auftrag bereitgestellten Claudia-App
-  übernommen und für ClaudeDEV angepasst. Vor einer öffentlichen Weitergabe
-  ggf. die Rechte an diesen drei Dateien klären.
+  aus der eigenen Claudia-App des Projekteigentümers übernommen und für
+  ClaudeDEV angepasst.
 - Neue ClaudeDEV-Oberfläche, Build-Center, Sitzungsverwaltung, Dokumentation
   und Tests: für dieses Projekt erstellter Stand.
 - App-Icon und Zeichen in der App: vom Eigentümer des Projekts bereitgestellt.
