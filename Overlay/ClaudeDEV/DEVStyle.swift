@@ -27,6 +27,11 @@ enum DEVStyle {
     static let danger = Color.devDynamic(light: 0xC0392B, dark: 0xF07167)
     static let added = Color.devDynamic(light: 0x2E8B57, dark: 0x5CD08A)
     static let shadow = Color.black.opacity(0.06)
+    // The mark: cream as in the app icon on dark, a dark brown on light, where cream would vanish.
+    static let markTop = Color.devDynamic(light: 0x6B5241, dark: 0xF6DDBF)
+    static let markBottom = Color.devDynamic(light: 0x33261F, dark: 0xC8A379)
+    static let markCodeTop = Color.devDynamic(light: 0xD87F57, dark: 0xD87F57)
+    static let markCodeBottom = Color.devDynamic(light: 0xAA5431, dark: 0xAA5431)
 }
 extension View {
     func devCard() -> some View {

@@ -1,0 +1,29 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Bitte keine Schlüssel, Zugangsdaten oder privaten Chats einfügen."
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen
+  - type: input
+    id: device
+    attributes:
+      label: Gerät und iOS-Version
+      placeholder: iPhone 16 Pro, iOS 26.2
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Version von ClaudeDEV und Claude Code
+      placeholder: ClaudeDEV 0.5.0, Claude Code 2.1.300

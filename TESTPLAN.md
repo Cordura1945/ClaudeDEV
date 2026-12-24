@@ -1,4 +1,4 @@
-# Geräte-Abnahme · 0.4.0
+# Geräte-Abnahme · 0.5.0
 
 Nach Installation der signierten IPA. Für jede Zeile das tatsächliche Ergebnis notieren.
 
@@ -25,3 +25,11 @@ Nach Installation der signierten IPA. Für jede Zeile das tatsächliche Ergebnis
 | Terminal | Nach Neustart, vor der ersten Nachricht Menü → Terminal | Echtes Claude-Code-Terminal; danach ist der Chat bis zum Neustart gesperrt (mit Hinweis) |
 | Prozessende | App während einer Antwort hart beenden, neu öffnen | Hinweis zur letzten Sitzung, sie wird mit der nächsten Nachricht fortgesetzt |
 | Hell/Dunkel | Systemdarstellung umschalten | Beide Varianten lesbar, Akzent sparsam |
+| Projekt | Vor der ersten Nachricht bei mehreren Projekten einen Ordner wählen | Claude arbeitet in diesem Ordner („Welcher Ordner ist das?“) |
+| Fortsetzen nach neuem Projekt | Chat in einem Projekt führen, zweites Projekt anlegen, App neu starten, Chat fortsetzen | Claude kennt den Inhalt |
+| Neuer Chat, sofort schreiben | Stift tippen und gleich senden | Stopp-Knopf bleibt, bis die Antwort fertig ist |
+| Kosten | Drei kurze Nachrichten senden | Kosten je Antwort, keine wachsende Summe |
+| Befehle | „/“ tippen | Liste mit Befehlen; „/context“ zeigt eine Antwort |
+| Überschreiben | „Ersetze den Inhalt von test.txt“ | Freigabe zeigt alten Inhalt rot, neuen grün |
+| Eigene Antwort | Rückfrage mit eigenem Text beantworten | Claude verwendet den Text |
+| HEIC | HEIC-Foto über „Datei hochladen“ | Vorschau, Claude beschreibt das Bild |

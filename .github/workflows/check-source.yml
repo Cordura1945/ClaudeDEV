@@ -1,6 +1,7 @@
-name: Check source overlay
+name: Tests
 on:
   push:
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,9 +19,7 @@ jobs:
           ref: 7ab3c5502ed93d11dd6a8534e58d6b7954e82151
           path: Henge
           persist-credentials: false
-      - run: python3 ClaudeDEV/tests/test_overlay.py Henge
-      - name: Protocol tests (stream-json parser, encoding, transcripts)
+      - name: Logic tests and overlay
         run: |
-          swiftc --version
-          swiftc ClaudeDEV/Overlay/ClaudeDEV/CCProtocol.swift ClaudeDEV/tests/main.swift -o "${RUNNER_TEMP}/claudedev-tests"
-          "${RUNNER_TEMP}/claudedev-tests"
+          swift --version
+          sh ClaudeDEV/tests/run.sh Henge

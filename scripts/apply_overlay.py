@@ -4,6 +4,8 @@ from pathlib import Path
 import argparse, shutil, subprocess, plistlib, hashlib, json
 PIN = "7ab3c5502ed93d11dd6a8534e58d6b7954e82151"
 HERE = Path(__file__).resolve().parents[1]
+VERSION = (HERE / "VERSION").read_text().strip()
+BUILD = "5"  # raise with every release, or iOS may refuse to install over the old one
 def apply(root: Path, fixture=False):
     root = root.resolve()
     ios = root / "ios/Henge"
@@ -106,7 +108,7 @@ def apply(root: Path, fixture=False):
         if Thread.isMainThread, pipeQueue != nil { pipeQueue?.append(s); return }
 """)
     change(term, "    func start(_ app: MacApp, arguments: String) {\n        guard !started else { return }\n        started = true\n",
-           """    func start(_ app: MacApp, arguments: String, argv: [String]? = nil, pipe: Bool = false, extraEnv: [String] = []) {
+           """    func start(_ app: MacApp, arguments: String, argv: [String]? = nil, pipe: Bool = false, extraEnv: [String] = [], cwd: String? = nil) {
         guard !started else { return }
         started = true
         if pipe { pipeQueue = [] }
@@ -115,6 +117,10 @@ def apply(root: Path, fixture=False):
     change(term, '        env += ["BUN_JSC_useJIT=0", "BUN_OPTIONS=--preload=\\(pre.path)", "CLAUDE_CODE_TMPDIR=\\(tmp)", "DISABLE_AUTOUPDATER=1"]\n',
            '        env += ["BUN_JSC_useJIT=0", "BUN_OPTIONS=--preload=\\(pre.path)", "CLAUDE_CODE_TMPDIR=\\(tmp)", "DISABLE_AUTOUPDATER=1"]\n        env += extraEnv\n')
     change(term, "        var args = arguments.split(separator: \" \").map(String.init)\n", "        var args = argv ?? arguments.split(separator: \" \").map(String.init)\n")
+    # A saved chat can only be resumed in the folder it was held in, and the person may choose the project.
+    change(term, '        env.append("PWD=\\((projects.count == 1 ? projects[0] : Self.projects).path)")\n',
+           '        let folder = cwd ?? (projects.count == 1 ? projects[0] : Self.projects).path\n        env.append("PWD=" + folder)\n')
+    change(term, "dir = (projects.count == 1 ? projects[0] : Self.projects).path, name = app.name", "dir = folder, name = app.name")
     change(term, 'DispatchQueue.main.async { TerminalSession.shared.status = "Ended (\\(code)). Quit Foundry to run it again." }', '''DispatchQueue.main.async {
                     TerminalSession.shared.status = "Ended (\\(code)). Quit ClaudeDEV to run it again."
                     MainActor.assumeIsolated { ClaudeEngine.shared.processEnded(code) }
@@ -143,7 +149,7 @@ static int is_term(int fd) { return !pipe_mode && fd >= 0 && fd <= 2; }""")
     change("ios/project.yml", '          - "AppIcon.icon"','          - "AppIcon.icon"\n          - "ClaudeDEVAssets.xcassets"')
     plist = ios / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
-    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString="0.4.0", CFBundleVersion="4", LSApplicationCategoryType="public.app-category.developer-tools")
+    info.update(CFBundleDisplayName="ClaudeDEV", CFBundleShortVersionString=VERSION, CFBundleVersion=BUILD, LSApplicationCategoryType="public.app-category.developer-tools")
     info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] = ["claudedev"]
     info.pop("LSSupportsGameMode", None); info.pop("GCSupportsGameMode", None)
     if (ios / "ClaudeDEV").exists() or (ios / "ClaudeDEVAssets.xcassets").exists():
@@ -152,7 +158,7 @@ static int is_term(int fd) { return !pipe_mode && fd >= 0 && fd <= 2; }""")
     plist.write_bytes(plistlib.dumps(info, sort_keys=False))
     shutil.copytree(HERE / "Overlay/ClaudeDEV", ios / "ClaudeDEV")
     shutil.copytree(HERE / "Overlay/ClaudeDEVAssets.xcassets", ios / "ClaudeDEVAssets.xcassets")
-    print("ClaudeDEV 0.4.0 overlay applied to", root)
+    print(f"ClaudeDEV {VERSION} overlay applied to", root)
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("checkout", type=Path)

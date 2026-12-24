@@ -17,7 +17,6 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         case ready
         case working
         case exited(String)
-        case failed(String)
     }
 
     @Published private(set) var state: State = .idle
@@ -34,6 +33,15 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     /// A saved session being read (not the live one).
     @Published private(set) var viewing: URL?
     @Published private(set) var viewingItems: [CCItem] = []
+    @Published private(set) var loadingViewer = false
+    /// Claude Code has answered at least once in this launch (its first start takes a while on a phone).
+    @Published private(set) var booted = false
+    /// Slash commands Claude Code offers here, with their short descriptions.
+    @Published private(set) var commands: [String] = []
+    /// The project folder the next start works in ("" = Foundry's choice).
+    @Published private(set) var projectFolder = ""
+    /// What a file held before a Write that waits for permission, so the card can show what would be lost.
+    @Published private(set) var overwritten: [String: String] = [:]
 
     private let reducer = CCReducer()
     private let terminal = TerminalSession.shared
@@ -43,8 +51,16 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     private let defaults = UserDefaults.standard
     /// Bytes from the program's thread, folded on the main thread in batches.
     private let inbox = Inbox()
+    /// The session Claude Code itself reported in this launch: only that one is known to be resumable.
+    private var liveSession: String?
+    /// The restored or chosen session the program was started with.
+    private var resumedWith: String?
+    private var resumeConfirmed = false
 
     nonisolated static let resumeKey = "claudedev.resumeOnLaunch"
+    /// The session of an answer that is being written: still there at the next launch when iOS ended the app meanwhile.
+    nonisolated static let interruptedKey = "claudedev.interruptedSession"
+    nonisolated static let projectKey = "claudedev.project"
     nonisolated static let modelKey = "claudedev.model"
     nonisolated static let modeKey = "claudedev.permissionMode"
     nonisolated static let tokenAccount = "oauth"
@@ -54,7 +70,8 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     var busy: Bool { state == .working || state == .starting && reducer.busy }
     var pendingPermission: CCPermission? { reducer.pendingPermission }
     var hasStarted: Bool { state != .idle }
-    var pendingResume: String? { defaults.string(forKey: Self.resumeKey) }
+    var pendingResume: String? { defaults.string(forKey: Self.resumeKey) ?? defaults.string(forKey: Self.interruptedKey) }
+    func help(for command: String) -> String { reducer.commandHelp[command] ?? "" }
     var preferredModel: String { defaults.string(forKey: Self.modelKey) ?? "" }
 
     nonisolated static var transcriptRoot: URL { TerminalSession.home.appendingPathComponent(".claude/projects", isDirectory: true) }
@@ -63,6 +80,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         super.init()
         permissionMode = defaults.string(forKey: Self.modeKey) ?? "default"
         selectedModel = defaults.string(forKey: Self.modelKey) ?? ""
+        projectFolder = defaults.string(forKey: Self.projectKey) ?? ""
     }
 
     // MARK: what can be started
@@ -88,7 +106,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     // MARK: start
 
     private func start(resume: String?) -> Bool {
-        guard state == .idle || isFailed else { return isRunning }
+        guard state == .idle else { return isRunning }
         if let b = blocker { fail(b); return false }
         guard let app = claudeApp else { return false }
         var argv = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
@@ -96,8 +114,14 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         if ["default", "acceptEdits", "plan"].contains(permissionMode) { argv += ["--permission-mode", permissionMode] }
         let m = preferredModel
         if !m.isEmpty, m.range(of: #"^[A-Za-z0-9._\[\]-]{1,80}$"#, options: .regularExpression) != nil { argv += ["--model", m] }
-        if let id = resume, UUID(uuidString: id) != nil { argv += ["--resume", id.lowercased()] }
-        defaults.removeObject(forKey: Self.resumeKey)
+        var folder = projectFolder
+        if let id = resume, UUID(uuidString: id) != nil {
+            argv += ["--resume", id.lowercased()]
+            resumedWith = id.lowercased()
+            reducer.expectResumedTotals()
+            if let file = CCTranscript.find(id, root: Self.transcriptRoot), let below = CCTranscript.workingFolder(file) { folder = below.isEmpty ? "." : below }
+        }
+        clearPendingResume()
         state = .starting
         let inbox = self.inbox
         terminal.rawSink = { data in inbox.add(data) }
@@ -106,7 +130,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         }
         var extraEnv: [String] = []
         if let token = DEVKeychain.read(Self.tokenAccount), !token.isEmpty { extraEnv.append("CLAUDE_CODE_OAUTH_TOKEN=" + token) }
-        terminal.start(app, arguments: "", argv: argv, pipe: true, extraEnv: extraEnv)
+        terminal.start(app, arguments: "", argv: argv, pipe: true, extraEnv: extraEnv, cwd: Self.directory(folder))
         HengeLog.log("claudedev", "chat: started Claude Code in stream-json mode\(resume == nil ? "" : " (resume)")")
         requestCounter += 1
         let initID = "init-\(requestCounter)"
@@ -114,7 +138,41 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         write(CCOutgoing.control(initID, ["subtype": "initialize"]))
         return true
     }
-    private var isFailed: Bool { if case .failed = state { return true }; return false }
+    private func clearPendingResume() {
+        defaults.removeObject(forKey: Self.resumeKey)
+        defaults.removeObject(forKey: Self.interruptedKey)
+    }
+    /// The folder below Projects to work in; nil when Foundry should choose (nothing chosen, or it is gone).
+    private static func directory(_ folder: String) -> String? {
+        guard !folder.isEmpty else { return nil }
+        let root = TerminalSession.projects
+        if folder == "." { return root.path }
+        let url = root.appendingPathComponent(folder, isDirectory: true)
+        var isFolder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), isFolder.boolValue, CCTranscript.inside(url, root: root) else { return nil }
+        return url.path
+    }
+    func setProject(_ folder: String) {
+        projectFolder = folder
+        defaults.set(folder, forKey: Self.projectKey)
+    }
+
+    /// At launch: shows the chat that goes on with the next message, instead of an empty screen.
+    private func restorePending() {
+        guard state == .idle, reducer.items.isEmpty, let id = pendingResume else { return }
+        let root = Self.transcriptRoot
+        Task {
+            let found = await Task.detached { () -> [CCItem]? in
+                guard let file = CCTranscript.find(id, root: root) else { return nil }
+                return (try? CCTranscript.load(file, root: root))?.items ?? []
+            }.value
+            guard state == .idle, reducer.items.isEmpty, pendingResume == id else { return }
+            guard let found else { clearPendingResume(); objectWillChange.send(); return } // --resume would only fail
+            reducer.restore(found)
+            sessionID = id
+            publish()
+        }
+    }
 
     /// Called from the patched terminal when the program has ended.
     func processEnded(_ code: Int32) {
@@ -122,9 +180,14 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         drain()
         let wasBusy = reducer.busy
         reducer.setBusy(false)
-        let text = code == 0 ? "Claude Code wurde beendet." : "Claude Code wurde beendet (Code \(code))."
+        var text = code == 0 ? "Claude Code wurde beendet." : "Claude Code wurde beendet (Code \(code))."
+        // A session that could not be opened must not be tried again at every launch.
+        let lost = resumedWith != nil && !resumeConfirmed
+        if lost { text += " Der alte Chat ließ sich nicht fortsetzen; beim nächsten Start beginnt ein neuer." }
         reducer.addNotice(.error, text + " Schließe ClaudeDEV ganz und öffne die App neu, um weiterzumachen.")
-        if let id = sessionID { defaults.set(id, forKey: Self.resumeKey) }
+        if let id = liveSession, !lost, defaults.string(forKey: Self.resumeKey) == nil { defaults.set(id, forKey: Self.resumeKey) }
+        defaults.removeObject(forKey: Self.interruptedKey)
+        turnStarted = nil
         publish()
         state = .exited(text + " ClaudeDEV ganz schließen und neu öffnen.")
         if wasBusy { notify("Claude Code beendet", "Die Sitzung wurde unterbrochen. Beim nächsten Start geht es dort weiter.", key: "exit") }
@@ -154,7 +217,8 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         closeViewer()
         var images: [CCOutgoing.Image] = [], shownImages: [String] = [], files: [String] = []
         for a in attachments {
-            if a.isImage, let data = try? Data(contentsOf: URL(fileURLWithPath: a.path)), data.count <= 5_000_000 {
+            // The API takes 5 MB of base64, which is 3.75 MB of picture.
+            if a.isImage, let data = try? Data(contentsOf: URL(fileURLWithPath: a.path)), data.count <= 3_750_000 {
                 images.append(.init(mediaType: Self.mediaType(a.path), base64: data.base64EncodedString()))
                 shownImages.append(a.path)
             } else { files.append(a.path) }
@@ -170,6 +234,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         reducer.addUser(trimmed, images: shownImages, files: files)
         state = .working
         turnStarted = Date()
+        if let id = liveSession { defaults.set(id, forKey: Self.interruptedKey) }
         publish()
         write(line)
         return true
@@ -179,11 +244,14 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     func newChat() {
         closeViewer()
         guard isRunning else {
-            reducer.reset(); sessionID = nil; defaults.removeObject(forKey: Self.resumeKey); publish(); return
+            guard !isExited else { return } // the chat stays readable until the restart
+            reducer.reset(); sessionID = nil; clearPendingResume(); publish(); return
         }
         guard !busy else { return }
-        reducer.reset()
+        reducer.beginClear()
         sessionID = nil
+        liveSession = nil
+        overwritten = [:]
         publish()
         // A local command: Claude Code may answer it without a model turn, so the chat does not wait for one.
         write(CCOutgoing.user("/clear", session: nil))
@@ -191,7 +259,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
 
     func stop() {
         guard isRunning else { return }
-        if let p = reducer.pendingPermission { answer(p, allow: false, message: "Abgebrochen.") }
+        while let p = reducer.pendingPermission { answer(p, allow: false, message: "Abgebrochen.") }
         requestCounter += 1
         let id = "stop-\(requestCounter)"
         reducer.expect(id, "interrupt")
@@ -230,13 +298,15 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
 
     // MARK: permissions
 
-    func answer(_ p: CCPermission, allow: Bool, always: Bool = false, message: String? = nil) {
+    /// `mode`: the permission mode an accepted plan is carried out in.
+    func answer(_ p: CCPermission, allow: Bool, always: Bool = false, mode: String? = nil, message: String? = nil) {
         guard p.state == .pending else { return }
         if allow {
-            write(CCOutgoing.allow(p.requestID, inputJSON: p.inputJSON, suggestionsJSON: always ? p.suggestionsJSON : nil))
+            write(CCOutgoing.allow(p.requestID, inputJSON: p.inputJSON, suggestionsJSON: always ? p.suggestionsJSON : nil, mode: mode))
             reducer.resolvePermission(p.requestID, always ? .allowedAlways : .allowed)
-            if p.toolName == "ExitPlanMode" && permissionMode == "plan" {
-                permissionMode = "default"; defaults.set("default", forKey: Self.modeKey)
+            if p.toolName == "ExitPlanMode" {
+                permissionMode = mode ?? (permissionMode == "plan" ? "default" : permissionMode)
+                defaults.set(permissionMode, forKey: Self.modeKey)
             }
         } else {
             let text = message ?? (p.toolName == "ExitPlanMode" ? "Der Nutzer möchte den Plan noch ändern. Warte auf seine Hinweise." : "Der Nutzer hat diese Aktion abgelehnt.")
@@ -263,23 +333,36 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         let root = Self.transcriptRoot
         viewing = url
         viewingItems = []
+        loadingViewer = true
         Task {
             let items = await Task.detached { (try? CCTranscript.load(url, root: root))?.items ?? [] }.value
-            if viewing == url { viewingItems = items }
+            if viewing == url { viewingItems = items; loadingViewer = false }
         }
     }
-    func closeViewer() { viewing = nil; viewingItems = [] }
+    func closeViewer() {
+        guard viewing != nil else { return }
+        viewing = nil; viewingItems = []; loadingViewer = false
+    }
+
+    /// Deletes a saved chat. The one that is open here stays.
+    func delete(_ url: URL) -> Bool {
+        let id = url.deletingPathExtension().lastPathComponent.lowercased()
+        guard UUID(uuidString: id) != nil, url.pathExtension == "jsonl", CCTranscript.inside(url, root: Self.transcriptRoot),
+              id != sessionID?.lowercased(), (try? FileManager.default.removeItem(at: url)) != nil else { return false }
+        if viewing == url { closeViewer() }
+        if pendingResume == id { clearPendingResume() }
+        return true
+    }
 
     enum ResumeOutcome { case resumed, nextLaunch, invalid }
     /// Continue a saved session: right away if Claude Code has not started in this launch, else at the next launch.
     func resume(_ url: URL) -> ResumeOutcome {
         let id = url.deletingPathExtension().lastPathComponent
         guard UUID(uuidString: id) != nil, CCTranscript.inside(url, root: Self.transcriptRoot) else { return .invalid }
-        if !hasStarted || isFailed {
+        if !hasStarted {
             reducer.reset()
-            if let loaded = try? CCTranscript.load(url, root: Self.transcriptRoot) {
-                reducer.restore(loaded.items)
-            }
+            if viewing == url, !loadingViewer { reducer.restore(viewingItems) }
+            else if let loaded = try? CCTranscript.load(url, root: Self.transcriptRoot) { reducer.restore(loaded.items) }
             sessionID = id.lowercased()
             defaults.set(id.lowercased(), forKey: Self.resumeKey)
             closeViewer()
@@ -304,20 +387,31 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         for line in lines {
             for event in reducer.ingest(line: line) {
                 switch event {
-                case .sessionStarted(let id): sessionID = id
+                case .sessionStarted(let id):
+                    sessionID = id
+                    liveSession = id
+                    if id.lowercased() == resumedWith { resumeConfirmed = true }
+                    if reducer.busy { defaults.set(id, forKey: Self.interruptedKey) }
                 case .modelChanged(let m): activeModel = m
                 case .models(let list): models = list
                 case .permissionModeChanged(let m): if ["default", "acceptEdits", "plan", "bypassPermissions"].contains(m) { permissionMode = m }
+                case .unsupportedRequest(let id, let subtype):
+                    write(CCOutgoing.unsupported(id, subtype))
+                    HengeLog.log("claudedev", "chat: refused a request this app cannot answer (\(subtype.prefix(40)))")
                 case .permissionAsked:
+                    rememberOverwritten()
                     notify("Freigabe nötig", "Claude Code wartet auf deine Entscheidung.", key: "permission")
                 case .turnFinished(let ok): finished = ok
                 }
             }
         }
+        if !booted { booted = true }
+        if commands != reducer.slashCommands { commands = reducer.slashCommands }
         if state == .starting { state = reducer.busy ? .working : .ready }
         if let ok = finished {
             state = .ready
             turnStarted = nil
+            defaults.removeObject(forKey: Self.interruptedKey)
             notify(ok ? "Antwort fertig" : "Antwort mit Fehler", ok ? "Claude Code ist fertig." : "Öffne ClaudeDEV für Details.", key: "done")
             endBackgroundTask()
         }
@@ -328,6 +422,15 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         if items != reducer.items { items = reducer.items }
         if retrying != reducer.retrying { retrying = reducer.retrying }
         if !reducer.model.isEmpty, activeModel != reducer.model { activeModel = reducer.model }
+    }
+
+    /// A Write over an existing file: keep what it holds now for the permission card.
+    private func rememberOverwritten() {
+        guard let p = reducer.pendingPermission, p.toolName == "Write", let path = CCJSON.object(p.inputJSON)?["file_path"] as? String else { return }
+        let url = URL(fileURLWithPath: path)
+        guard let size = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), size.isRegularFile == true, (size.fileSize ?? .max) <= 200_000,
+              let text = try? String(contentsOf: url, encoding: .utf8), !text.isEmpty else { return }
+        overwritten[p.requestID] = text
     }
 
     static func mediaType(_ path: String) -> String {
@@ -344,6 +447,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     func configure() {
         UNUserNotificationCenter.current().delegate = self
         refreshPermission()
+        restorePending()
     }
     func refreshPermission() {
         UNUserNotificationCenter.current().getNotificationSettings { s in
@@ -405,7 +509,7 @@ final class Inbox: @unchecked Sendable {
     func add(_ data: Data) {
         lock.lock()
         let got = splitter.feed(data)
-        lines += got.filter { $0.first == UInt8(ascii: "{") }
+        lines += got.compactMap(CCLineSplitter.json)
         let ask = !lines.isEmpty && !scheduled
         if ask { scheduled = true }
         let ready = onReady

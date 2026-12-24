@@ -13,9 +13,12 @@ struct DEVChatView: View {
     @ObservedObject private var jit = JITCoordinator.shared
     @Environment(\.scenePhase) private var scene
     @AppStorage("claudedev.name") private var name = ""
+    /// The unsent text survives closing the app, which starting anew often asks for.
+    @AppStorage("claudedev.draft") private var savedDraft = ""
 
     @State private var drawerOpen = false
     @State private var draft = ""
+    @State private var projects: [String] = []
     @State private var attachments: [ClaudeEngine.Attachment] = []
     @State private var importing = false
     @State private var showFiles = false
@@ -40,7 +43,9 @@ struct DEVChatView: View {
                 VStack(spacing: 0) {
                     header
                     if reading { readingBanner }
-                    if shown.isEmpty && !reading { emptyState } else { messageList }
+                    if shown.isEmpty && !reading { emptyState }
+                    else if reading && shown.isEmpty { emptyReader }
+                    else { messageList }
                     if reading { resumeBar } else { composer }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -80,7 +85,14 @@ struct DEVChatView: View {
         .alert("ClaudeDEV", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })) {
             Button("OK") { alert = nil }
         } message: { Text(alert ?? "") }
-        .onAppear { apps.reload() }
+        .onAppear {
+            apps.reload()
+            if draft.isEmpty { draft = savedDraft }
+            loadProjects()
+        }
+        .onChange(of: scene) { _, now in
+            if now == .active { loadProjects() } else { savedDraft = draft }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .devOpenSession)) { _ in closeDrawer(); engine.closeViewer() }
     }
 
@@ -126,28 +138,67 @@ struct DEVChatView: View {
     // MARK: empty state
 
     private var emptyState: some View {
+        GeometryReader { area in
         ScrollView {
-            VStack(spacing: 14) {
-                Spacer(minLength: 60)
-                CCMark(size: 58, animating: engine.state == .starting)
+            VStack(spacing: 10) {
+                CCMark(size: focused ? 72 : 124)
+                    .padding(.bottom, 10)
+                    .animation(.easeOut(duration: 0.25), value: focused)
                 Text(CCGreeting.text(name: name))
-                    .font(.system(size: 30, weight: .regular, design: .serif))
+                    .font(.system(size: 34, weight: .regular, design: .serif))
                     .multilineTextAlignment(.center)
-                Text("Woran arbeiten wir heute?")
-                    .font(.system(size: 18, design: .serif)).foregroundStyle(DEVStyle.muted)
+                Text("Wie kann ich dir heute helfen?")
+                    .font(.system(size: 19, design: .serif)).foregroundStyle(DEVStyle.muted)
+                    .multilineTextAlignment(.center)
                 if let resume = engine.pendingResume, !engine.hasStarted {
                     Label("Die letzte Sitzung wird mit deiner nächsten Nachricht fortgesetzt.", systemImage: "arrow.uturn.forward")
                         .font(.footnote).foregroundStyle(DEVStyle.muted).padding(.top, 8)
                         .accessibilityHint(resume)
                 }
                 setupHint.padding(.top, 10)
-                Spacer(minLength: 40)
+                if !engine.hasStarted && projects.count > 1 && engine.pendingResume == nil { projectMenu.padding(.top, 12) }
             }
-            .padding(.horizontal, 28)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 28).padding(.vertical, 20)
+            .frame(maxWidth: .infinity, minHeight: area.size.height)
         }
         .scrollDismissesKeyboard(.interactively)
         .onTapGesture { focused = false }
+        }
+    }
+
+    /// Which folder Claude Code works in. Fixed once it runs, so it is asked for here.
+    private var projectMenu: some View {
+        Menu {
+            Picker("Projekt", selection: Binding(get: { projects.contains(engine.projectFolder) ? engine.projectFolder : "" }, set: { engine.setProject($0) })) {
+                Text("Alle Projekte").tag("")
+                ForEach(projects, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "folder").font(.system(size: 13))
+                Text(projects.contains(engine.projectFolder) ? engine.projectFolder : "Alle Projekte").font(.system(size: 14, weight: .medium)).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundStyle(DEVStyle.muted).padding(.horizontal, 14).frame(minHeight: 36)
+            .background(DEVStyle.surface, in: Capsule()).overlay(Capsule().strokeBorder(DEVStyle.line))
+        }
+        .accessibilityLabel("Projektordner wählen")
+    }
+    private func loadProjects() {
+        guard !engine.hasStarted else { return }
+        let root = TerminalSession.projects
+        let found = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? []
+        projects = found.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true && !DEVWorkspaceView.reserved.contains($0.lastPathComponent) }
+            .map(\.lastPathComponent).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    private var emptyReader: some View {
+        VStack {
+            Spacer()
+            if engine.loadingViewer { CCMark(size: 40, animating: true) }
+            else { Text("Dieser Chat enthält keine lesbaren Nachrichten.").font(.subheadline).foregroundStyle(DEVStyle.muted) }
+            Spacer()
+        }.frame(maxWidth: .infinity)
     }
 
     /// What is missing before the first message, with one button to fix it.
@@ -190,7 +241,18 @@ struct DEVChatView: View {
             else if out.isEmpty { out.append(Turn(id: "start-" + item.id, replies: [item])) }
             else { out[out.count - 1].replies.append(item) }
         }
+        // A plan and a question have a card of their own: the tool's card beside it says nothing more.
+        for i in out.indices {
+            let carded = Set(out[i].replies.compactMap { item -> String? in
+                if case .permission(let p) = item.body, p.kind != .tool { return p.toolUseID } else { return nil }
+            })
+            if !carded.isEmpty { out[i].replies.removeAll { carded.contains($0.id) } }
+        }
         return out
+    }
+    private var chatMarkdown: String {
+        let first = shown.compactMap { item -> String? in if case .user(let t, _, _) = item.body, !t.isEmpty { return t } else { return nil } }.first
+        return CCExport.markdown(shown, title: String((first ?? "Chat mit Claude Code").prefix(80)))
     }
 
     private var messageList: some View {
@@ -212,7 +274,7 @@ struct DEVChatView: View {
                 }
                 .coordinateSpace(name: "chat")
                 .scrollDismissesKeyboard(.interactively)
-                .defaultScrollAnchor(.bottom)
+                .modifier(CCStartAtEnd())
                 .onPreferenceChange(CCBottomKey.self) { y in
                     let now = y < viewport.size.height + 80
                     if now != atBottom { atBottom = now }
@@ -270,7 +332,7 @@ struct DEVChatView: View {
     @ViewBuilder private func replyView(_ item: CCItem, streaming: Bool) -> some View {
         switch item.body {
         case .assistant(let text): CCMarkdownView(text: text, streaming: streaming)
-        case .thinking(let text): CCThinking(text: text, live: streaming)
+        case .thinking(let text): if streaming || !text.isEmpty { CCThinking(text: text, live: streaming) }
         case .tool(let tool): CCToolCard(tool: tool)
         case .permission(let p): CCPermissionCard(permission: p)
         case .notice(let n): CCNoticeRow(notice: n, onLogin: { showLogin = true })
@@ -284,6 +346,8 @@ struct DEVChatView: View {
             CCMark(size: 26, animating: true)
             if engine.pendingPermission != nil {
                 Text("Wartet auf deine Freigabe").font(.footnote).foregroundStyle(DEVStyle.muted)
+            } else if !engine.booted {
+                Text("Claude Code startet …").font(.footnote).foregroundStyle(DEVStyle.muted)
             } else if !engine.retrying.isEmpty {
                 Text(engine.retrying).font(.footnote).foregroundStyle(DEVStyle.amber)
             } else if let started = engine.turnStarted {
@@ -305,6 +369,10 @@ struct DEVChatView: View {
             Image(systemName: "clock.arrow.circlepath").foregroundStyle(DEVStyle.muted)
             Text("Nur lesen").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
             Spacer()
+            if !engine.viewingItems.isEmpty {
+                ShareLink(item: chatMarkdown) { Image(systemName: "square.and.arrow.up").font(.footnote.weight(.semibold)).frame(width: 36, height: 28).contentShape(Rectangle()) }
+                    .accessibilityLabel("Chat als Markdown teilen")
+            }
             Button("Zurück zum Chat") { engine.closeViewer() }.font(.footnote.weight(.semibold))
         }
         .padding(.horizontal, 18).padding(.vertical, 8)
@@ -379,8 +447,8 @@ struct DEVChatView: View {
                 }
             }
             .padding(10)
-            .background(DEVStyle.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(DEVStyle.line, lineWidth: 1))
+            .background(DEVStyle.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(DEVStyle.line, lineWidth: 1))
             .shadow(color: DEVStyle.shadow, radius: 10, y: 2)
         }
         .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 8)
@@ -392,9 +460,41 @@ struct DEVChatView: View {
             Label(why, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(DEVStyle.amber).padding(.horizontal, 6)
         } else if engine.hasStarted, let b = engine.blocker {
             Label(b, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(DEVStyle.amber).padding(.horizontal, 6)
-        } else if engine.state == .starting {
-            HStack(spacing: 8) { CCMark(size: 18, animating: true); Text("Claude Code startet …").font(.footnote).foregroundStyle(DEVStyle.muted) }.padding(.horizontal, 6)
+        } else if !engine.hasStarted, !engine.items.isEmpty, engine.pendingResume != nil {
+            Label("Deine nächste Nachricht setzt diesen Chat fort.", systemImage: "arrow.uturn.forward").font(.footnote).foregroundStyle(DEVStyle.muted).padding(.horizontal, 6)
         }
+        if !suggestions.isEmpty { suggestionRow }
+    }
+
+    // MARK: slash commands
+
+    /// What the app does itself, then what Claude Code reports.
+    private static let ownCommands = ["new": "Neuer Chat", "model": "Modell wählen", "plan": "Planen-Modus an oder aus", "login": "Anmelden"]
+    private var suggestions: [(name: String, help: String)] {
+        guard draft.hasPrefix("/"), !draft.contains(" "), !draft.contains("\n"), !engine.busy else { return [] }
+        let typed = draft.dropFirst().lowercased()
+        let own = Self.ownCommands.sorted { $0.key < $1.key }.map { (name: $0.key, help: $0.value) }
+        let reported = engine.commands.filter { Self.ownCommands[$0] == nil && $0 != "clear" }.sorted().map { (name: $0, help: engine.help(for: $0)) }
+        return Array((own + reported).filter { typed.isEmpty || $0.name.lowercased().hasPrefix(typed) }.prefix(30))
+    }
+    private var suggestionRow: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(suggestions, id: \.name) { s in
+                    Button { draft = "/" + s.name; if Self.ownCommands[s.name] != nil { send() } else { draft += " " } } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("/" + s.name).font(.system(size: 15, weight: .medium, design: .monospaced))
+                            if !s.help.isEmpty { Text(s.help).font(.caption).foregroundStyle(DEVStyle.muted).lineLimit(1) }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }
+            }.padding(.vertical, 6)
+        }
+        .frame(maxHeight: 220).fixedSize(horizontal: false, vertical: true)
+        .background(DEVStyle.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DEVStyle.line))
     }
 
     private var attachmentRow: some View {
@@ -403,10 +503,8 @@ struct DEVChatView: View {
                 if importing { HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Wird geladen …").font(.caption) }.padding(8) }
                 ForEach(attachments, id: \.path) { a in
                     ZStack(alignment: .topTrailing) {
-                        if a.isImage, let img = UIImage(contentsOfFile: a.path) {
-                            Image(uiImage: img).resizable().scaledToFill().frame(width: 58, height: 58)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        } else {
+                        if a.isImage { CCThumbnail(path: a.path, side: 58, radius: 10) }
+                        else {
                             VStack(spacing: 4) {
                                 Image(systemName: "doc").font(.system(size: 18))
                                 Text((a.path as NSString).lastPathComponent).font(.system(size: 10)).lineLimit(1)
@@ -437,9 +535,13 @@ struct DEVChatView: View {
             Divider()
             Button { showModels = true } label: { Label("Modell wählen", systemImage: "cpu") }
             Button { openDestination(.dev) } label: { Label("Projekte", systemImage: "folder") }
+            if !engine.items.isEmpty {
+                Divider()
+                ShareLink(item: chatMarkdown) { Label("Chat als Markdown teilen", systemImage: "square.and.arrow.up") }
+            }
         } label: {
             Image(systemName: "plus").font(.system(size: 18, weight: .medium)).foregroundStyle(DEVStyle.muted)
-                .frame(width: 34, height: 34)
+                .frame(width: 36, height: 36)
                 .overlay(Circle().strokeBorder(DEVStyle.line))
                 .contentShape(Circle())
         }
@@ -456,7 +558,7 @@ struct DEVChatView: View {
         } else {
             Button { send() } label: {
                 Image(systemName: "arrow.up").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 34, height: 34).background(DEVStyle.accent.opacity(canSend ? 1 : 0.35), in: Circle())
+                    .frame(width: 36, height: 36).background(canSend ? DEVStyle.accent : DEVStyle.muted.opacity(0.45), in: Circle())
             }.buttonStyle(.plain).disabled(!canSend).accessibilityLabel("Senden")
         }
     }
@@ -464,26 +566,46 @@ struct DEVChatView: View {
     // MARK: actions
 
     private func send() {
-        guard canSend else { return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text == "/clear" || text == "/new" { draft = ""; newChat(); return }
-        if text.hasPrefix("/") && !text.contains(" ") && !["/compact", "/cost", "/context"].contains(text) {
-            alert = "Dieser Befehl ist im Chat nicht verfügbar. Modell und Modi findest du unten im Eingabefeld, alles andere im Terminal (Menü)."
+        if runOwnCommand(text) { return }
+        guard canSend else { return }
+        if let name = Self.commandName(text), !engine.commands.isEmpty ? !engine.commands.contains(name) : !["compact", "context", "cost", "usage"].contains(name) {
+            alert = "„/\(name)“ gibt es im Chat nicht" + (engine.commands.isEmpty ? ", solange Claude Code noch nicht läuft. Schick zuerst eine Nachricht." : ". Tippe „/“, um alle Befehle zu sehen; der Rest geht im Terminal (Menü).")
             return
         }
         if engine.send(text, attachments: attachments) {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             draft = ""
+            savedDraft = ""
             attachments = []
             atBottom = true
             scrollRequest += 1
         }
     }
+    /// "/compact kurz" → "compact". A path ("/Users/…") or a lone slash is ordinary text.
+    static func commandName(_ text: String) -> String? {
+        guard let r = text.range(of: #"^/[A-Za-z][A-Za-z0-9:_-]*(?=\s|$)"#, options: .regularExpression) else { return nil }
+        return String(text[r].dropFirst())
+    }
+    private func runOwnCommand(_ text: String) -> Bool {
+        guard !text.contains(" "), let name = Self.commandName(text) else { return false }
+        switch name {
+        case "new", "clear", "reset": guard !engine.busy else { return true }; draft = ""; newChat()
+        case "model": draft = ""; showModels = true
+        case "plan": draft = ""; engine.setPermissionMode(engine.permissionMode == "plan" ? "default" : "plan")
+        case "login": draft = ""; showLogin = true
+        case "resume": draft = ""; openDrawer()
+        default: return false
+        }
+        return true
+    }
     private func newChat() {
         guard !engine.busy else { return }
         closeDrawer()
+        if engine.isExited { alert = "Claude Code läuft nicht mehr. Schließe ClaudeDEV ganz und öffne die App neu, dann beginnt ein neuer Chat."; return }
         engine.newChat()
         draft = ""
+        savedDraft = ""
         attachments = []
         focused = false
     }
@@ -507,12 +629,8 @@ struct DEVChatView: View {
         importing = true
         Task {
             let result = await Task.detached { DEVAttachments.copy(urls) }.value
-            let images = Set(["jpg", "jpeg", "png", "gif", "webp", "heic"])
-            for p in result.paths {
-                let ext = (p as NSString).pathExtension.lowercased()
-                // HEIC is not something Claude reads: it stays a file path.
-                attachments.append(.init(path: p, isImage: images.contains(ext) && ext != "heic"))
-            }
+            let images = Set(["jpg", "jpeg", "png", "gif", "webp"])
+            for p in result.paths { attachments.append(.init(path: p, isImage: images.contains((p as NSString).pathExtension.lowercased()))) }
             importing = false
             if result.failed > 0 { alert = "\(result.failed) Datei(en) konnten nicht geladen werden (höchstens 10 auf einmal, je 50 MB)." }
         }
@@ -527,6 +645,14 @@ struct DEVChatView: View {
             importing = false
             if result.failed > 0 { alert = "\(result.failed) Bild(er) konnten nicht geladen werden." }
         }
+    }
+}
+
+/// Opens at the newest message; a chat that is shorter than the screen starts at the top.
+private struct CCStartAtEnd: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) { content.defaultScrollAnchor(.bottom).defaultScrollAnchor(.top, for: .alignment) }
+        else { content.defaultScrollAnchor(.bottom) }
     }
 }
 
@@ -558,11 +684,7 @@ struct CCSession: Identifiable, Sendable, Equatable {
     let date: Date
     let title: String
     var id: URL { url }
-    var project: String {
-        // ".claude/projects/-private-var-…-Projects-MyApp" → "MyApp"
-        let folder = url.deletingLastPathComponent().lastPathComponent
-        return folder.split(separator: "-").last.map(String.init) ?? folder
-    }
+    var project: String { CCTranscript.project(folder: url.deletingLastPathComponent().lastPathComponent) }
     static func load(root: URL, limit: Int) -> [CCSession] {
         let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey, .contentModificationDateKey], options: [.skipsHiddenFiles])
         var found: [(URL, Date)] = []
@@ -594,6 +716,7 @@ struct CCDrawer: View {
     @State private var loaded = false
     @State private var search = ""
     @State private var tools = false
+    @State private var deleting: CCSession?
     init(close: @escaping () -> Void, openDestination: @escaping (RootView.Tab) -> Void, newChat: @escaping () -> Void,
          openSettings: @escaping () -> Void, openTerminal: @escaping () -> Void) {
         self.close = close; self.openDestination = openDestination; self.newChat = newChat
@@ -637,7 +760,7 @@ struct CCDrawer: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(s.title).font(.system(size: 15)).lineLimit(1)
-                                Text(s.project + " · " + s.date.formatted(.relative(presentation: .named)))
+                                Text(s.project + " · " + s.date.formatted(Date.RelativeFormatStyle(presentation: .named, locale: Locale(identifier: "de_DE"))))
                                     .font(.system(size: 12)).foregroundStyle(DEVStyle.muted).lineLimit(1)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -649,6 +772,7 @@ struct CCDrawer: View {
                         .contextMenu {
                             Button { close(); engine.open(s.url) } label: { Label("Ansehen", systemImage: "eye") }
                             ShareLink(item: s.url) { Label("Verlauf teilen (JSONL)", systemImage: "square.and.arrow.up") }
+                            if !current { Button(role: .destructive) { deleting = s } label: { Label("Löschen", systemImage: "trash") } }
                         }
                     }
                     sectionTitle("Werkzeuge")
@@ -686,6 +810,9 @@ struct CCDrawer: View {
             sessions = await Task.detached { CCSession.load(root: root, limit: 60) }.value
             loaded = true
         }
+        .confirmationDialog("Chat endgültig löschen?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { s in
+            Button("Löschen", role: .destructive) { if engine.delete(s.url) { sessions.removeAll { $0.id == s.id } } }
+        } message: { s in Text("„\(s.title)“ wird von diesem iPhone entfernt. Das lässt sich nicht rückgängig machen.") }
     }
     private var filtered: [CCSession] {
         search.isEmpty ? sessions : sessions.filter { $0.title.localizedCaseInsensitiveContains(search) || $0.project.localizedCaseInsensitiveContains(search) }
