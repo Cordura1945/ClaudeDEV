@@ -4,6 +4,8 @@ import UIKit
 
 @MainActor
 struct DEVWorkspaceView: View {
+    /// Folders in Projects that are not projects.
+    nonisolated static let reserved: Set<String> = ["Toolchain", "Toolkit", "Screenshots", "Attachments"]
     @State private var folders: [URL] = []
     @State private var projectName = ""
     @State private var create = false
@@ -104,7 +106,7 @@ struct DEVWorkspaceView: View {
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         folders = ((try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles])) ?? [])
             .filter { url in
-                guard !["Toolchain", "Toolkit", "Screenshots", "Attachments"].contains(url.lastPathComponent),
+                guard !Self.reserved.contains(url.lastPathComponent),
                       DEVTranscript.inside(url, root: root),
                       let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]) else { return false }
                 return v.isDirectory == true && v.isSymbolicLink != true
@@ -112,7 +114,7 @@ struct DEVWorkspaceView: View {
     }
     private func makeFolder() {
         let name = projectName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name.count <= 80, !name.hasPrefix("."), !name.contains("/"), !name.contains("\\"), !["Toolchain", "Toolkit", "Screenshots", "Attachments"].contains(name) else { error = "Ungültiger oder reservierter Ordnername."; return }
+        guard !name.isEmpty, name.count <= 80, !name.hasPrefix("."), !name.contains("/"), !name.contains("\\"), !Self.reserved.contains(name) else { error = "Ungültiger oder reservierter Ordnername."; return }
         let url = TerminalSession.projects.appendingPathComponent(name, isDirectory: true)
         guard !FileManager.default.fileExists(atPath: url.path) else { error = "Der Ordner existiert bereits."; return }
         do { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false); projectName = ""; reload() }

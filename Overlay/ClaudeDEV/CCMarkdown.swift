@@ -1,132 +1,15 @@
 import SwiftUI
 import UIKit
 
-/// Block-level Markdown for answers: headings, lists, quotes, tables, rules and fenced code.
-/// Inline styling (bold, italic, `code`, links) comes from Foundation's Markdown parser.
-enum CCMarkdown {
-    enum Block: Equatable {
-        case paragraph(String)
-        case heading(Int, String)
-        case bullet([ListItem])
-        case quote(String)
-        case code(language: String, text: String, closed: Bool)
-        case table(header: [String], rows: [[String]])
-        case rule
-    }
-    struct ListItem: Equatable { let marker: String; let level: Int; let text: String; let done: Bool? }
-
-    static func parse(_ text: String) -> [Block] {
-        var blocks: [Block] = []
-        var paragraph: [String] = []
-        var list: [ListItem] = []
-        var quote: [String] = []
-        var lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")[...]
-        func flushParagraph() { if !paragraph.isEmpty { blocks.append(.paragraph(paragraph.joined(separator: "\n"))); paragraph = [] } }
-        func flushList() { if !list.isEmpty { blocks.append(.bullet(list)); list = [] } }
-        func flushQuote() { if !quote.isEmpty { blocks.append(.quote(quote.joined(separator: "\n"))); quote = [] } }
-        func flushAll() { flushParagraph(); flushList(); flushQuote() }
-        while let raw = lines.popFirst() {
-            let line = raw
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            // Fenced code.
-            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
-                flushAll()
-                let fence = String(trimmed.prefix(3))
-                let language = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-                var code: [String] = []
-                var closed = false
-                while let next = lines.popFirst() {
-                    if next.trimmingCharacters(in: .whitespaces).hasPrefix(fence) { closed = true; break }
-                    code.append(next)
-                }
-                blocks.append(.code(language: language, text: code.joined(separator: "\n"), closed: closed))
-                continue
-            }
-            if trimmed.isEmpty { flushAll(); continue }
-            // Headings.
-            if trimmed.hasPrefix("#") {
-                let hashes = trimmed.prefix { $0 == "#" }.count
-                if hashes <= 6, trimmed.dropFirst(hashes).first == " " {
-                    flushAll()
-                    blocks.append(.heading(hashes, String(trimmed.dropFirst(hashes + 1)).trimmingCharacters(in: .whitespaces)))
-                    continue
-                }
-            }
-            // Rules.
-            if trimmed.count >= 3, Set(trimmed.replacingOccurrences(of: " ", with: "")).count == 1,
-               let c = trimmed.first, "-*_".contains(c), paragraph.isEmpty {
-                flushAll(); blocks.append(.rule); continue
-            }
-            // Tables: a header row, a separator row, then rows.
-            if trimmed.hasPrefix("|"), let sep = lines.first, isTableSeparator(sep) {
-                flushAll()
-                _ = lines.popFirst()
-                let header = cells(trimmed)
-                var rows: [[String]] = []
-                while let next = lines.first, next.trimmingCharacters(in: .whitespaces).hasPrefix("|") {
-                    rows.append(cells(next.trimmingCharacters(in: .whitespaces)))
-                    _ = lines.popFirst()
-                }
-                blocks.append(.table(header: header, rows: rows))
-                continue
-            }
-            // Quotes.
-            if trimmed.hasPrefix(">") {
-                flushParagraph(); flushList()
-                quote.append(String(trimmed.dropFirst()).trimmingCharacters(in: .whitespaces))
-                continue
-            }
-            // Lists.
-            if let item = listItem(line) {
-                flushParagraph(); flushQuote()
-                list.append(item)
-                continue
-            }
-            // A continuation line of a list item.
-            if !list.isEmpty, line.hasPrefix("  ") {
-                let last = list.removeLast()
-                list.append(ListItem(marker: last.marker, level: last.level, text: last.text + " " + trimmed, done: last.done))
-                continue
-            }
-            flushList(); flushQuote()
-            paragraph.append(line)
+extension CCMarkdown {
+    /// `size`: of the text around it, so `code` sits well in it.
+    static func inline(_ text: String, size: CGFloat = 17) -> AttributedString {
+        guard var out = try? AttributedString(markdown: text, options: .init(allowsExtendedAttributes: false, interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible)) else { return AttributedString(text) }
+        for run in out.runs where run.inlinePresentationIntent?.contains(.code) == true {
+            out[run.range].font = .system(size: size - 2, design: .monospaced)
+            out[run.range].backgroundColor = DEVStyle.bubble
         }
-        flushAll()
-        return blocks
-    }
-    static func listItem(_ line: String) -> ListItem? {
-        let indent = line.prefix { $0 == " " || $0 == "\t" }.count
-        let rest = line.dropFirst(indent)
-        let level = min(indent / 2, 4)
-        for m in ["- ", "* ", "+ ", "• "] where rest.hasPrefix(m) {
-            var text = String(rest.dropFirst(m.count))
-            var done: Bool?
-            if text.hasPrefix("[ ] ") { done = false; text = String(text.dropFirst(4)) }
-            else if text.lowercased().hasPrefix("[x] ") { done = true; text = String(text.dropFirst(4)) }
-            return ListItem(marker: "•", level: level, text: text, done: done)
-        }
-        let digits = rest.prefix { $0.isNumber }
-        if !digits.isEmpty, digits.count <= 3 {
-            let after = rest.dropFirst(digits.count)
-            if after.hasPrefix(". ") || after.hasPrefix(") ") {
-                return ListItem(marker: String(digits) + ".", level: level, text: String(after.dropFirst(2)), done: nil)
-            }
-        }
-        return nil
-    }
-    static func isTableSeparator(_ line: String) -> Bool {
-        let t = line.trimmingCharacters(in: .whitespaces)
-        guard t.hasPrefix("|") || t.hasPrefix(":") || t.hasPrefix("-"), t.contains("-") else { return false }
-        return t.allSatisfy { "|:- ".contains($0) }
-    }
-    static func cells(_ row: String) -> [String] {
-        var r = row
-        if r.hasPrefix("|") { r.removeFirst() }
-        if r.hasSuffix("|") { r.removeLast() }
-        return r.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-    }
-    static func inline(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(allowsExtendedAttributes: false, interpretedSyntax: .inlineOnlyPreservingWhitespace, failurePolicy: .returnPartiallyParsedIfPossible))) ?? AttributedString(text)
+        return out
     }
 }
 
@@ -234,7 +117,7 @@ struct CCTable: View {
             Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
                 GridRow {
                     ForEach(Array(header.enumerated()), id: \.offset) { _, cell in
-                        Text(CCMarkdown.inline(cell)).font(.system(size: 14, weight: .semibold))
+                        Text(CCMarkdown.inline(cell, size: 14)).font(.system(size: 14, weight: .semibold))
                             .padding(.horizontal, 10).padding(.vertical, 8)
                             .frame(minWidth: 70, maxWidth: 260, alignment: .leading)
                     }
@@ -243,7 +126,7 @@ struct CCTable: View {
                     Divider().gridCellUnsizedAxes(.horizontal)
                     GridRow {
                         ForEach(0..<header.count, id: \.self) { i in
-                            Text(CCMarkdown.inline(i < row.count ? row[i] : "")).font(.system(size: 14))
+                            Text(CCMarkdown.inline(i < row.count ? row[i] : "", size: 14)).font(.system(size: 14))
                                 .padding(.horizontal, 10).padding(.vertical, 8)
                                 .frame(minWidth: 70, maxWidth: 260, alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)

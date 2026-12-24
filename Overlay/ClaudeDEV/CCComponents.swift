@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - The mark: a sun over three waves. It moves instead of a spinner.
+// MARK: - The mark: the C of the app icon around a code bracket. It moves instead of a spinner.
 
 struct CCMark: View {
     var size: CGFloat = 26
@@ -10,34 +10,73 @@ struct CCMark: View {
     init(size: CGFloat = 26, animating: Bool = false) { self.size = size; self.animating = animating }
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: !animating || reduceMotion)) { context in
-            let t: CGFloat = animating && !reduceMotion ? CGFloat(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3) / 3) : 0
+            let t: CGFloat = animating && !reduceMotion ? CGFloat(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.8) / 1.8) : 0
             Canvas { ctx, s in
-                let w = s.width, h = s.height
-                let rise: CGFloat = t == 0 ? 0 : sin(t * 2 * .pi) * h * 0.06
-                let sunR = w * 0.2
-                let sunCenter = CGPoint(x: w * 0.5, y: h * 0.4 - rise)
-                let sun = Path(ellipseIn: CGRect(x: sunCenter.x - sunR, y: sunCenter.y - sunR, width: sunR * 2, height: sunR * 2))
-                ctx.fill(sun, with: .linearGradient(Gradient(colors: [Color(red: 1, green: 0.8, blue: 0.3), Color(red: 0.93, green: 0.45, blue: 0.2)]),
-                                                     startPoint: CGPoint(x: sunCenter.x, y: sunCenter.y - sunR), endPoint: CGPoint(x: sunCenter.x, y: sunCenter.y + sunR)))
-                let colors = [DEVStyle.ink.opacity(0.85), Color(red: 0.96, green: 0.62, blue: 0.4), Color(red: 0.78, green: 0.36, blue: 0.22)]
-                for i in 0..<3 {
-                    let y = h * (0.62 + CGFloat(i) * 0.12)
-                    var p = Path()
-                    let amp = h * 0.035, len = w * 0.36
-                    let phase = t * len * 2 + CGFloat(i) * len * 0.35
-                    p.move(to: CGPoint(x: w * 0.12, y: y))
-                    var x = w * 0.12
-                    while x <= w * 0.88 {
-                        p.addLine(to: CGPoint(x: x, y: y + sin((x + phase) / len * 2 * .pi) * amp))
-                        x += 1
-                    }
-                    ctx.stroke(p, with: .color(colors[i]), style: StrokeStyle(lineWidth: max(1.2, w * 0.055), lineCap: .round))
-                }
+                // The outline is kept in the icon's own coordinates (x 331…1052, y 274…1107).
+                let k = min(s.width, s.height) / 850
+                ctx.translateBy(x: s.width / 2 - 691.5 * k, y: s.height / 2 - 690.5 * k)
+                ctx.scaleBy(x: k, y: k)
+                let letter = Gradient(colors: [DEVStyle.markTop, DEVStyle.markBottom])
+                let code = Gradient(colors: [DEVStyle.markCodeTop, DEVStyle.markCodeBottom])
+                ctx.fill(Self.letter, with: .linearGradient(letter, startPoint: CGPoint(x: 690, y: 274), endPoint: CGPoint(x: 690, y: 1107)))
+                // The bracket and the slash open a little and close again; the dot taps along below.
+                let open: CGFloat = t == 0 ? 0 : (1 - cos(t * 2 * .pi)) * 16
+                let hop: CGFloat = t == 0 ? 0 : abs(sin(t * 2 * .pi)) * 46
+                let shade = GraphicsContext.Shading.linearGradient(code, startPoint: CGPoint(x: 760, y: 488), endPoint: CGPoint(x: 760, y: 921))
+                ctx.fill(Self.bracket.offsetBy(dx: -open, dy: 0), with: shade)
+                ctx.fill(Self.slash.offsetBy(dx: open * 0.5, dy: open * 0.5), with: shade)
+                ctx.fill(Path(ellipseIn: CGRect(x: 690, y: 908 - hop, width: 81, height: 81)), with: shade)
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
+
+    private static func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+    private static let letter: Path = {
+        var p = Path()
+        p.move(to: point(1011, 282))
+        p.addCurve(to: point(953, 319), control1: point(999, 299), control2: point(987, 320))
+        p.addCurve(to: point(747, 274), control1: point(930, 319), control2: point(859, 274))
+        p.addCurve(to: point(331, 692), control1: point(497, 274), control2: point(329, 464))
+        p.addCurve(to: point(751, 1107), control1: point(331, 925), control2: point(515, 1107))
+        p.addCurve(to: point(963, 1062), control1: point(864, 1107), control2: point(920, 1068))
+        p.addCurve(to: point(1013, 1094), control1: point(991, 1059), control2: point(1006, 1080))
+        p.addLine(to: point(1027, 1094))
+        p.addLine(to: point(1052, 900))
+        p.addLine(to: point(1035, 900))
+        p.addCurve(to: point(783, 1064), control1: point(980, 1003), control2: point(890, 1064))
+        p.addCurve(to: point(481, 683), control1: point(614, 1062), control2: point(480, 903))
+        p.addCurve(to: point(761, 312), control1: point(481, 468), control2: point(592, 312))
+        p.addCurve(to: point(1023, 514), control1: point(883, 312), control2: point(972, 387))
+        p.addLine(to: point(1039, 514))
+        p.addLine(to: point(1027, 282))
+        p.closeSubpath()
+        return p
+    }()
+    private static let bracket: Path = {
+        var p = Path()
+        p.move(to: point(820, 488))
+        p.addLine(to: point(912, 488))
+        p.addLine(to: point(706, 693))
+        p.addQuadCurve(to: point(706, 711), control: point(698, 702))
+        p.addLine(to: point(914, 921))
+        p.addLine(to: point(825, 921))
+        p.addLine(to: point(628, 724))
+        p.addQuadCurve(to: point(628, 680), control: point(610, 702))
+        p.closeSubpath()
+        return p
+    }()
+    private static let slash: Path = {
+        var p = Path()
+        p.move(to: point(903, 615))
+        p.addLine(to: point(1040, 750))
+        p.addQuadCurve(to: point(1048, 768), control: point(1048, 757))
+        p.addLine(to: point(1048, 851))
+        p.addLine(to: point(858, 660))
+        p.closeSubpath()
+        return p
+    }()
 }
 
 // MARK: - Items
@@ -51,14 +90,10 @@ struct CCUserBubble: View {
             if !images.filter({ !$0.isEmpty }).isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(images.filter { !$0.isEmpty }, id: \.self) { path in
-                            if let img = UIImage(contentsOfFile: path) {
-                                Image(uiImage: img).resizable().scaledToFill()
-                                    .frame(width: 92, height: 92).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            }
-                        }
+                        ForEach(images.filter { !$0.isEmpty }, id: \.self) { CCThumbnail(path: $0, side: 92, radius: 12) }
                     }
-                }.frame(maxWidth: 280)
+                }
+                .frame(maxWidth: 280).fixedSize(horizontal: true, vertical: false)
             } else if !images.isEmpty {
                 Label("\(images.count) Bild\(images.count == 1 ? "" : "er")", systemImage: "photo").font(.footnote).foregroundStyle(DEVStyle.muted)
             }
@@ -82,6 +117,32 @@ struct CCUserBubble: View {
     }
 }
 
+/// A small picture, read once and off the main thread (not again at every key press).
+struct CCThumbnail: View {
+    let path: String
+    let side: CGFloat
+    let radius: CGFloat
+    @State private var image: UIImage?
+    init(path: String, side: CGFloat, radius: CGFloat) { self.path = path; self.side = side; self.radius = radius }
+    var body: some View {
+        ZStack {
+            DEVStyle.bubble
+            if let image { Image(uiImage: image).resizable().scaledToFill() } else { Image(systemName: "photo").foregroundStyle(DEVStyle.muted) }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .accessibilityLabel("Bild")
+        .task(id: path) {
+            let file = path, pixels = side * 3
+            image = await Task.detached(priority: .userInitiated) {
+                guard let full = UIImage(contentsOfFile: file) else { return nil }
+                let scale = max(pixels / max(full.size.width, 1), pixels / max(full.size.height, 1))
+                return full.preparingThumbnail(of: CGSize(width: full.size.width * min(1, scale), height: full.size.height * min(1, scale))) ?? full
+            }.value
+        }
+    }
+}
+
 struct CCThinking: View {
     let text: String
     let live: Bool
@@ -93,10 +154,10 @@ struct CCThinking: View {
                 HStack(spacing: 6) {
                     Image(systemName: "sparkle").font(.system(size: 12))
                     Text(live ? "Denkt nach …" : "Gedankengang").font(.system(size: 14, weight: .medium))
-                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).rotationEffect(.degrees(open ? 90 : 0))
+                    if !text.isEmpty { Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).rotationEffect(.degrees(open ? 90 : 0)) }
                 }.foregroundStyle(DEVStyle.muted).frame(minHeight: 30).contentShape(Rectangle())
-            }.buttonStyle(.plain)
-            if open {
+            }.buttonStyle(.plain).disabled(text.isEmpty)
+            if open && !text.isEmpty {
                 Text(text).font(.system(size: 14)).foregroundStyle(DEVStyle.muted).lineSpacing(3)
                     .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 10)
@@ -119,14 +180,15 @@ struct CCToolCard: View {
         case "Glob", "Grep", "LS": return "magnifyingglass"
         case "WebFetch", "WebSearch": return "globe"
         case "Task", "Agent": return "person.2"
-        case "TodoWrite": return "checklist"
+        case "TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet": return "checklist"
+        case "Skill": return "sparkles"
         default: return tool.name.hasPrefix("mcp__") ? "puzzlepiece.extension" : "wrench.and.screwdriver"
         }
     }
     private var title: String { tool.summary.isEmpty ? CCReducer.describe(tool: tool.name, input: [:]).title : tool.summary }
     private var diff: DiffResult? {
-        guard tool.name == "Edit" || tool.name == "MultiEdit" || tool.name == "Write", !(tool.oldText.isEmpty && tool.newText.isEmpty) else { return nil }
-        return DiffEngine.diff(old: tool.oldText, new: tool.newText)
+        guard !(tool.oldText.isEmpty && tool.newText.isEmpty) else { return nil }
+        return DiffEngine.cached(old: tool.oldText, new: tool.newText)
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -222,8 +284,12 @@ struct CCPermissionCard: View {
     let permission: CCPermission
     @ObservedObject private var engine = ClaudeEngine.shared
     @State private var answers: [String: Set<String>] = [:]
+    @State private var own: [String: String] = [:]
     init(permission: CCPermission) { self.permission = permission }
     var body: some View {
+        if permission.kind == .tool && !pending { decidedTool } else { card }
+    }
+    private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             switch permission.kind {
             case .tool: toolBody
@@ -260,21 +326,31 @@ struct CCPermissionCard: View {
                 }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
                     .background(DEVStyle.code, in: RoundedRectangle(cornerRadius: 8))
             }
-            if permission.toolName == "Edit" || permission.toolName == "Write" || permission.toolName == "MultiEdit",
-               let input = CCJSON.object(permission.inputJSON) {
-                let old = input["old_string"] as? String ?? ""
-                let new = input["new_string"] as? String ?? input["content"] as? String ?? ""
-                if !(old.isEmpty && new.isEmpty) { CCDiffView(diff: DiffEngine.diff(old: old, new: String(new.prefix(30_000)))).frame(maxHeight: 260) }
+            if ["Edit", "Write", "MultiEdit"].contains(permission.toolName), let input = CCJSON.object(permission.inputJSON) {
+                let change = CCReducer.change(tool: permission.toolName, input: input)
+                let before = engine.overwritten[permission.requestID]
+                if before != nil {
+                    Label("Überschreibt eine vorhandene Datei", systemImage: "exclamationmark.triangle").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.amber)
+                }
+                if !(change.old.isEmpty && change.new.isEmpty) {
+                    ScrollView { CCDiffView(diff: DiffEngine.cached(old: before ?? change.old, new: change.new)) }.frame(maxHeight: 260).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            if pending {
-                HStack(spacing: 8) {
-                    Button { engine.answer(permission, allow: true) } label: { pill("Erlauben", prominent: true) }
-                    if permission.canAlwaysAllow {
-                        Button { engine.answer(permission, allow: true, always: true) } label: { pill("Immer erlauben") }
-                    }
-                    Button { engine.answer(permission, allow: false) } label: { pill("Ablehnen") }
-                }.buttonStyle(.plain)
-            } else { stateLine }
+            CCFlow(spacing: 8) {
+                Button { engine.answer(permission, allow: true) } label: { pill("Erlauben", prominent: true) }
+                if permission.canAlwaysAllow {
+                    Button { engine.answer(permission, allow: true, always: true) } label: { pill("Immer erlauben") }
+                }
+                Button { engine.answer(permission, allow: false) } label: { pill("Ablehnen") }
+            }.buttonStyle(.plain)
+        }
+    }
+    /// Once decided, one line is enough: the tool's own card shows the rest.
+    private var decidedTool: some View {
+        HStack(spacing: 8) {
+            stateLine
+            Text(permission.title).font(.footnote).foregroundStyle(DEVStyle.muted).lineLimit(1).truncationMode(.middle)
+            Spacer(minLength: 0)
         }
     }
     private func planBody(_ plan: String) -> some View {
@@ -285,11 +361,12 @@ struct CCPermissionCard: View {
             }
             CCMarkdownView(text: plan)
             if pending {
-                HStack(spacing: 8) {
-                    Button { engine.answer(permission, allow: true) } label: { pill("Plan umsetzen", prominent: true) }
+                CCFlow(spacing: 8) {
+                    Button { engine.answer(permission, allow: true, mode: "default") } label: { pill("Plan umsetzen", prominent: true) }
+                    Button { engine.answer(permission, allow: true, mode: "acceptEdits") } label: { pill("Umsetzen ohne Rückfrage bei Dateien") }
                     Button { engine.answer(permission, allow: false) } label: { pill("Plan ändern") }
                 }.buttonStyle(.plain)
-                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll.").font(.caption).foregroundStyle(DEVStyle.muted)
+                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll. Befehle fragt Claude in jedem Fall einzeln.").font(.caption).foregroundStyle(DEVStyle.muted)
             } else { stateLine }
         }
     }
@@ -322,14 +399,19 @@ struct CCPermissionCard: View {
                             .background(chosen ? DEVStyle.accent.opacity(0.1) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
                         }.buttonStyle(.plain).disabled(!pending)
                     }
+                    if pending {
+                        TextField("Eigene Antwort …", text: Binding(get: { own[q.question] ?? "" }, set: { own[q.question] = $0 }), axis: .vertical)
+                            .font(.system(size: 15)).lineLimit(1...4).padding(10)
+                            .background(DEVStyle.code, in: RoundedRectangle(cornerRadius: 10))
+                    }
                 }
             }
             if pending {
-                let complete = qs.allSatisfy { !(answers[$0.question] ?? []).isEmpty }
+                let complete = qs.allSatisfy { !answer(to: $0).isEmpty }
                 HStack(spacing: 8) {
                     Button {
                         var out: [String: String] = [:]
-                        for q in qs { out[q.question] = q.options.filter { answers[q.question, default: []].contains($0) }.joined(separator: ", ") }
+                        for q in qs { out[q.question] = answer(to: q) }
                         engine.answer(permission, questions: out)
                     } label: { pill("Antworten", prominent: true) }.disabled(!complete).opacity(complete ? 1 : 0.5)
                     Button { engine.answer(permission, allow: false, message: "Der Nutzer möchte die Frage selbst im Chat beantworten.") } label: { pill("Selbst schreiben") }
@@ -337,11 +419,44 @@ struct CCPermissionCard: View {
             } else { stateLine }
         }
     }
+    /// The person's own words count instead of a single choice, and beside several.
+    private func answer(to q: CCQuestion) -> String {
+        let typed = (own[q.question] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let chosen = q.options.filter { answers[q.question, default: []].contains($0) }
+        if typed.isEmpty { return chosen.joined(separator: ", ") }
+        return q.multiSelect ? (chosen + [typed]).joined(separator: ", ") : typed
+    }
     private func pill(_ title: String, prominent: Bool = false) -> some View {
         Text(title).font(.system(size: 15, weight: .semibold))
             .foregroundStyle(prominent ? Color.white : DEVStyle.ink)
             .padding(.horizontal, 14).frame(minHeight: 38)
             .background(prominent ? DEVStyle.accent : DEVStyle.bubble, in: Capsule())
+    }
+}
+
+/// Buttons side by side, on the next line when there is no room (long words, large type).
+struct CCFlow: Layout {
+    var spacing: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = place(subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: proposal.width ?? rows.map { $0.frame.maxX }.max() ?? 0, height: rows.map { $0.frame.maxY }.max() ?? 0)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for r in place(subviews, width: bounds.width) {
+            subviews[r.index].place(at: CGPoint(x: bounds.minX + r.frame.minX, y: bounds.minY + r.frame.minY), proposal: ProposedViewSize(r.frame.size))
+        }
+    }
+    private func place(_ subviews: Subviews, width: CGFloat) -> [(index: Int, frame: CGRect)] {
+        var out: [(index: Int, frame: CGRect)] = [], x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0
+        for (i, v) in subviews.enumerated() {
+            let ideal = v.sizeThatFits(.unspecified)
+            let size = ideal.width > width ? v.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
+            if x > 0, x + size.width > width { x = 0; y += line + spacing; line = 0 }
+            out.append((i, CGRect(origin: CGPoint(x: x, y: y), size: size)))
+            x += size.width + spacing
+            line = max(line, size.height)
+        }
+        return out
     }
 }
 
@@ -387,6 +502,7 @@ struct CCUsageRow: View {
         var parts = ["\(tokens(u.inputTokens)) ein", "\(tokens(u.outputTokens)) aus"]
         if u.costUSD > 0 { parts.append(String(format: "≈ %.3f $", u.costUSD).replacingOccurrences(of: ".", with: ",")) }
         if u.durationMs > 0 { parts.append(u.durationMs >= 60_000 ? "\(u.durationMs / 60_000) min \(u.durationMs / 1000 % 60) s" : "\(max(1, u.durationMs / 1000)) s") }
+        if u.contextPercent > 0 { parts.append("Kontext \(u.contextPercent) %") }
         return parts.joined(separator: " · ")
     }
 }

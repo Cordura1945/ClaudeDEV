@@ -1,4 +1,4 @@
-# Adapted from Foundry 0.4.0. Manual dispatch to avoid unrequested macOS charges.
+# Adapted from Foundry 0.4.0. Free for public repositories (standard runner); a run takes about ten minutes.
 name: Build ClaudeDEV IPA
 
 # Manual only (Actions tab > Build ClaudeDEV IPA > Run workflow): pushes to main don't build an IPA.
@@ -40,13 +40,9 @@ jobs:
 
       - name: Verify and apply ClaudeDEV overlay
         run: |
-          python3 ClaudeDEV/tests/test_overlay.py Henge
+          echo "VERSION=$(cat ClaudeDEV/VERSION)" >> "${GITHUB_ENV}"
+          sh ClaudeDEV/tests/run.sh Henge
           python3 ClaudeDEV/scripts/apply_overlay.py Henge
-
-      - name: Protocol tests
-        run: |
-          swiftc ClaudeDEV/Overlay/ClaudeDEV/CCProtocol.swift ClaudeDEV/tests/main.swift -o "${RUNNER_TEMP}/claudedev-tests"
-          "${RUNNER_TEMP}/claudedev-tests"
 
       # fetch_deps.sh copies prebuilt pieces out of a BUILT Husk checkout:
       # StikJIT.xcframework (vendored in Husk's repo, comes with checkout),
@@ -113,13 +109,13 @@ jobs:
         working-directory: Henge
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
-          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-0.4.0-unsigned.ipa" zsh ios/scripts/package_ipa.sh
+          HENGE_IPA_OUT="${GITHUB_WORKSPACE}/artifacts/ClaudeDEV-${VERSION}-unsigned.ipa" zsh ios/scripts/package_ipa.sh
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: ClaudeDEV-0.4.0-${{ github.sha }}
-          path: artifacts/ClaudeDEV-0.4.0-unsigned.ipa
+          name: ClaudeDEV-${{ env.VERSION }}-unsigned
+          path: artifacts/ClaudeDEV-${{ env.VERSION }}-unsigned.ipa
           if-no-files-found: error
 
       - name: Upload build log

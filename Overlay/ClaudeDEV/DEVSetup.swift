@@ -24,7 +24,6 @@ struct DEVSetupView: View {
         case .ready: return "Bereit"
         case .working: return "Arbeitet"
         case .exited: return "Beendet"
-        case .failed: return "Fehler"
         }
     }
 

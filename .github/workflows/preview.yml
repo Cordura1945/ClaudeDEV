@@ -1,0 +1,27 @@
+# Compiles the real UI against small stand-ins for Foundry, checks the engine in the simulator and takes the
+# README's screenshots. Much faster than a whole IPA.
+name: Preview
+on:
+  push:
+    paths: ["Overlay/**", "tests/preview/**", ".github/workflows/preview.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, self test, screenshots
+        run: |
+          command -v xcodegen >/dev/null || brew install xcodegen
+          bash tests/preview/run.sh "${RUNNER_TEMP}/shots"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

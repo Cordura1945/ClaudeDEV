@@ -17,9 +17,30 @@ struct DiffResult {
 }
 
 enum DiffEngine {
+    /// Zuletzt berechnete Vergleiche: SwiftUI fragt beim Zeichnen mehrmals nach demselben (nur vom Hauptthread aus).
+    private static var cache: [Int: DiffResult] = [:]
+    static func cached(old: String, new: String) -> DiffResult {
+        var hasher = Hasher()
+        hasher.combine(old)
+        hasher.combine(new)
+        let key = hasher.finalize()
+        if let hit = cache[key] { return hit }
+        let result = diff(old: old, new: new)
+        if cache.count > 80 { cache.removeAll() }
+        cache[key] = result
+        return result
+    }
+
     static func diff(old: String, new: String) -> DiffResult {
-        let a = old.components(separatedBy: "\n")
-        let b = new.components(separatedBy: "\n")
+        // Kein Text hat keine Zeile (nicht eine leere), sonst zeigt eine neue Datei „−1“.
+        var a = old.isEmpty ? [] : old.components(separatedBy: "\n")
+        var b = new.isEmpty ? [] : new.components(separatedBy: "\n")
+        // Der Umbruch am Dateiende ist keine eigene Zeile – außer genau er macht den Unterschied.
+        let closedA = a.isEmpty || a.last == "", closedB = b.isEmpty || b.last == ""
+        if closedA && closedB {
+            if !a.isEmpty { a.removeLast() }
+            if !b.isEmpty { b.removeLast() }
+        }
 
         // Gleicher Anfang und gleiches Ende werden vorab abgeschnitten – das spart viel Rechenzeit.
         var start = 0

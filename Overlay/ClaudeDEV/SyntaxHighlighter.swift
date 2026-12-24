@@ -11,6 +11,9 @@ enum SyntaxHighlighter {
         let regex: NSRegularExpression
         let token: Token
         let group: Int
+        /// Färbt Gruppe 2 als Kommentar: Zeichenketten und Kommentare in einem Durchgang, damit „//“ in
+        /// "https://…" kein Kommentar wird und ein Anführungszeichen im Kommentar keine Zeichenkette.
+        var comments = false
     }
 
     private static let maxLength = 80_000
@@ -63,12 +66,14 @@ enum SyntaxHighlighter {
         for rule in rules {
             rule.regex.enumerateMatches(in: code, options: [], range: full) { match, _, _ in
                 guard let match else { return }
-                let range = rule.group < match.numberOfRanges ? match.range(at: rule.group) : match.range
+                let comment = rule.comments && match.range(at: 2).location != NSNotFound
+                let range = comment ? match.range(at: 2) : rule.group < match.numberOfRanges ? match.range(at: rule.group) : match.range
                 guard range.location != NSNotFound, range.length > 0 else { return }
                 let end = min(length, range.location + range.length)
+                let value = comment ? Token.comment.rawValue : rule.token.rawValue
                 var i = range.location
                 while i < end {
-                    tokens[i] = rule.token.rawValue
+                    tokens[i] = value
                     i += 1
                 }
             }
@@ -96,22 +101,7 @@ enum SyntaxHighlighter {
     private static func build(_ code: String, rules: [Rule]) -> AttributedString {
         let ns = code as NSString
         let length = ns.length
-        var tokens = [UInt8](repeating: 0, count: length)
-        let full = NSRange(location: 0, length: length)
-
-        for rule in rules {
-            rule.regex.enumerateMatches(in: code, options: [], range: full) { match, _, _ in
-                guard let match else { return }
-                let range = rule.group < match.numberOfRanges ? match.range(at: rule.group) : match.range
-                guard range.location != NSNotFound, range.length > 0 else { return }
-                let end = min(length, range.location + range.length)
-                var i = range.location
-                while i < end {
-                    tokens[i] = rule.token.rawValue
-                    i += 1
-                }
-            }
-        }
+        let tokens = tokenArray(code, rules: rules)
 
         var result = AttributedString()
         var start = 0
@@ -180,6 +170,12 @@ enum SyntaxHighlighter {
             }
         }
 
+        func addText(_ strings: String, comments: String) {
+            if let regex = try? NSRegularExpression(pattern: "(\(strings))|(\(comments))", options: [.anchorsMatchLines]) {
+                list.append(Rule(regex: regex, token: .string, group: 1, comments: true))
+            }
+        }
+
         let doubleString = #""(?:[^"\\\n]|\\.)*""#
         let singleString = #"'(?:[^'\\\n]|\\.)*'"#
         let number = #"\b(?:0x[0-9A-Fa-f]+|\d+(?:\.\d+)?)\b"#
@@ -196,8 +192,7 @@ enum SyntaxHighlighter {
             add(#"#[0-9A-Fa-f]{3,8}\b"#, .number)
             add(#"\b\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|s|ms|deg|fr)?\b"#, .number)
             add(#"@[A-Za-z-]+"#, .keyword)
-            add(doubleString + "|" + singleString, .string)
-            add(#"/\*[\s\S]*?\*/"#, .comment)
+            addText(doubleString + "|" + singleString, comments: #"/\*[\s\S]*?\*/"#)
         case "json":
             add(number, .number)
             add(#"\b(?:true|false|null)\b"#, .keyword)
@@ -207,23 +202,19 @@ enum SyntaxHighlighter {
             let keywords = ["def", "class", "return", "if", "elif", "else", "for", "while", "in", "import", "from", "as", "with", "try", "except", "finally", "raise", "lambda", "pass", "break", "continue", "and", "or", "not", "is", "None", "True", "False", "yield", "global", "async", "await", "then", "fi", "do", "done", "case", "esac", "function", "echo", "export", "local", "end", "module", "require", "self", "true", "false", "null"]
             add(#"\b(?:"# + keywords.joined(separator: "|") + #")\b"#, .keyword)
             add(number, .number)
-            add(doubleString + "|" + singleString, .string)
-            add(#"#.*$"#, .comment, options: [.anchorsMatchLines])
+            addText(doubleString + "|" + singleString, comments: #"(?:^|(?<=\s))#.*$"#)
         case "sql":
             let keywords = ["select", "from", "where", "insert", "into", "values", "update", "set", "delete", "create", "table", "drop", "alter", "add", "join", "left", "right", "inner", "outer", "on", "group", "by", "order", "having", "limit", "offset", "and", "or", "not", "null", "is", "as", "distinct", "primary", "key", "foreign", "references", "index", "default", "unique", "count", "sum", "avg", "min", "max", "union", "all"]
             add(#"\b(?:"# + keywords.joined(separator: "|") + #")\b"#, .keyword, options: [.caseInsensitive])
             add(number, .number)
-            add(singleString + "|" + doubleString, .string)
-            add(#"--.*$"#, .comment, options: [.anchorsMatchLines])
+            addText(singleString + "|" + doubleString, comments: #"--.*$"#)
         default:
             let keywords = ["let", "var", "func", "class", "struct", "enum", "protocol", "extension", "import", "return", "if", "else", "for", "while", "repeat", "switch", "case", "default", "break", "continue", "in", "guard", "defer", "do", "try", "catch", "throw", "throws", "rethrows", "async", "await", "static", "private", "public", "internal", "fileprivate", "open", "final", "override", "init", "deinit", "self", "Self", "super", "nil", "true", "false", "some", "any", "where", "inout", "mutating", "lazy", "weak", "unowned", "function", "const", "new", "this", "typeof", "instanceof", "export", "from", "as", "interface", "type", "extends", "implements", "void", "null", "undefined", "package", "fun", "val", "when", "object", "int", "float", "double", "bool", "char", "string", "boolean", "long", "short", "byte", "protected", "using", "namespace", "fn", "impl", "trait", "pub", "use", "mut", "match", "crate", "go", "chan", "select", "defer", "yield", "delete", "of", "with", "debugger", "finally", "abstract", "sealed", "data", "companion", "echo", "foreach", "elseif", "endif"]
             add(#"\b[A-Z][A-Za-z0-9_]*\b"#, .type)
             add(#"\b(?:"# + keywords.joined(separator: "|") + #")\b"#, .keyword)
             add(#"@[A-Za-z_]\w*"#, .attribute)
             add(number, .number)
-            add(doubleString + "|" + singleString + #"|`(?:[^`\\]|\\.)*`"#, .string)
-            add(#"//.*$"#, .comment, options: [.anchorsMatchLines])
-            add(#"/\*[\s\S]*?\*/"#, .comment)
+            addText(doubleString + "|" + singleString + #"|`(?:[^`\\]|\\.)*`"#, comments: #"//.*$|/\*[\s\S]*?\*/"#)
         }
 
         ruleCache[family] = list

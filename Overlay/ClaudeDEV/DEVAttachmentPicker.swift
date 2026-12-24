@@ -23,6 +23,7 @@ struct DEVAttachmentPicker: UIViewControllerRepresentable {
 }
 
 enum DEVAttachments {
+    private static let images: Set<String> = ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif"]
     static func copy(_ urls: [URL]) -> (paths: [String], failed: Int) {
         let fm = FileManager.default
         let root = Attachments.folder
@@ -34,6 +35,11 @@ enum DEVAttachments {
             defer { if scoped { src.stopAccessingSecurityScopedResource() } }
             let name = String(Attachments.safeName(src.lastPathComponent).prefix(120))
             let dst = root.appendingPathComponent(String(UUID().uuidString.prefix(8)) + "-" + name)
+            // Pictures (HEIC too) become a JPEG in the size Claude looks at; too large ones would be refused.
+            if images.contains(src.pathExtension.lowercased()), let data = try? Data(contentsOf: src, options: .mappedIfSafe), let jpeg = Screenshots.jpeg(from: data) {
+                let picture = dst.deletingPathExtension().appendingPathExtension("jpg")
+                if (try? jpeg.write(to: picture)) != nil { paths.append(picture.path); continue }
+            }
             let coordinator = NSFileCoordinator()
             var copied = false
             coordinator.coordinate(readingItemAt: src, options: .withoutChanges, error: nil) { url in
