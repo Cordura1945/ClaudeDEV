@@ -32,7 +32,8 @@ struct CCQuestion: Equatable, Identifiable {
 
 struct CCPermission: Equatable {
     enum Kind: Equatable { case tool, plan(String), questions([CCQuestion]) }
-    enum State: Equatable { case pending, allowed, allowedAlways, denied, cancelled }
+    /// allowedAuto: answered by "Alles erlauben", without a card.
+    enum State: Equatable { case pending, allowed, allowedAlways, allowedAuto, denied, cancelled }
     let requestID: String
     let toolName: String
     let toolUseID: String?

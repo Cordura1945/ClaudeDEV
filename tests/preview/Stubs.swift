@@ -18,7 +18,12 @@ struct MacApp: Identifiable, Hashable {
 enum JITBootstrap { static let ready = true }
 @MainActor final class JITCoordinator: ObservableObject { static let shared = JITCoordinator(); func enable() {} }
 func henge_tl_ran_program() -> Int32 { 0 }
-enum HengeLog { static func log(_ area: String, _ text: String) { print("[\(area)] \(text)") } }
+enum Entitlements { static let increasedMemory = false; static let memoryLimitAtLaunch = 3_000_000_000 }
+enum HengeLog {
+    static let logFileURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("henge.log")
+    static func logFootprint(_ tag: String) {}
+    static func log(_ area: String, _ text: String) { print("[\(area)] \(text)") }
+}
 
 final class TerminalSession: ObservableObject {
     static let shared = TerminalSession()

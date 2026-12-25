@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.6.0
+
+- Opus 5.6 ist das voreingestellte Modell
+- Behoben: Dachte Claude länger als 45 Sekunden nach, konnte iOS die App im Hintergrund mitten in der Arbeit schließen
+- Schließt iOS die wartende App im Hintergrund, ist der letzte Chat beim nächsten Öffnen wieder da
+- Nach einem Absturz sagt die App, woran es lag, und bietet einen Bericht zum Teilen an (ohne Schlüssel)
+- „Alles erlauben“: Claude arbeitet ohne Freigaben durch, auch in neuen Chats. Einschalten über „+“, die Einstellungen oder „Nie mehr fragen“ auf einer Freigabekarte. Anfangs ausgeschaltet.
+
 ## 0.5.1
 
 - Behoben: In Tabellen mit längerem Text überlappten die Zeilen

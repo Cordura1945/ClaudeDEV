@@ -26,7 +26,7 @@ ClaudeDEV is a native interface for [Claude Code](https://code.claude.com/docs/e
 
 - Live chat with Markdown, tables, highlighted code and collapsible thinking
 - Every file change as a diff, also before an existing file is overwritten
-- Allow, always allow (for the session) or deny; plan mode; questions with choices or your own answer
+- Allow, always allow (for the session) or deny, or switch to "allow everything" and never be asked; plan mode; questions with choices or your own answer
 - Slash commands: type `/` to see what Claude Code offers
 - Pictures (HEIC too) and files as attachments
 - Saved chats: search, resume, share as Markdown, delete

@@ -285,6 +285,7 @@ struct CCPermissionCard: View {
     @ObservedObject private var engine = ClaudeEngine.shared
     @State private var answers: [String: Set<String>] = [:]
     @State private var own: [String: String] = [:]
+    @State private var askAllowAll = false
     init(permission: CCPermission) { self.permission = permission }
     var body: some View {
         if permission.kind == .tool && !pending { decidedTool } else { card }
@@ -307,6 +308,7 @@ struct CCPermissionCard: View {
         switch permission.state {
         case .pending: EmptyView()
         case .allowed: Label("Erlaubt", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
+        case .allowedAuto: Label("Automatisch erlaubt", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
         case .allowedAlways: Label("Immer erlaubt", systemImage: "checkmark.seal").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
         case .denied: Label("Abgelehnt", systemImage: "xmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
         case .cancelled: Label("Nicht mehr nötig", systemImage: "minus.circle").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
@@ -342,7 +344,11 @@ struct CCPermissionCard: View {
                     Button { engine.answer(permission, allow: true, always: true) } label: { pill("Immer erlauben") }
                 }
                 Button { engine.answer(permission, allow: false) } label: { pill("Ablehnen") }
+                if !engine.allowAll && engine.permissionMode != "plan" {
+                    Button { askAllowAll = true } label: { pill("Nie mehr fragen") }
+                }
             }.buttonStyle(.plain)
+            .modifier(CCAllowAllConfirm(shown: $askAllowAll))
         }
     }
     /// Once decided, one line is enough: the tool's own card shows the rest.
@@ -363,10 +369,10 @@ struct CCPermissionCard: View {
             if pending {
                 CCFlow(spacing: 8) {
                     Button { engine.answer(permission, allow: true, mode: "default") } label: { pill("Plan umsetzen", prominent: true) }
-                    Button { engine.answer(permission, allow: true, mode: "acceptEdits") } label: { pill("Umsetzen ohne Rückfrage bei Dateien") }
+                    if !engine.allowAll { Button { engine.answer(permission, allow: true, mode: "acceptEdits") } label: { pill("Umsetzen ohne Rückfrage bei Dateien") } }
                     Button { engine.answer(permission, allow: false) } label: { pill("Plan ändern") }
                 }.buttonStyle(.plain)
-                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll. Befehle fragt Claude in jedem Fall einzeln.").font(.caption).foregroundStyle(DEVStyle.muted)
+                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll." + (engine.allowAll ? "" : " Befehle fragt Claude in jedem Fall einzeln.")).font(.caption).foregroundStyle(DEVStyle.muted)
             } else { stateLine }
         }
     }
@@ -434,12 +440,28 @@ struct CCPermissionCard: View {
     }
 }
 
+/// Says once, before it is turned on, what "Alles erlauben" means.
+struct CCAllowAllConfirm: ViewModifier {
+    @Binding var shown: Bool
+    @ObservedObject private var engine = ClaudeEngine.shared
+    init(shown: Binding<Bool>) { _shown = shown }
+    func body(content: Content) -> some View {
+        content.alert("Alles erlauben?", isPresented: $shown) {
+            Button("Alles erlauben") { engine.setAllowAll(true) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Claude ändert und löscht dann Dateien in ClaudeDEV, führt Befehle aus und nutzt verbundene Dienste wie GitHub, ohne dich zu fragen. Das gilt auch für neue Chats, bis du es ausschaltest.")
+        }
+    }
+}
+
 /// Buttons side by side, on the next line when there is no room (long words, large type).
 struct CCFlow: Layout {
     var spacing: CGFloat = 8
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = place(subviews, width: proposal.width ?? .infinity)
-        return CGSize(width: proposal.width ?? rows.map { $0.frame.maxX }.max() ?? 0, height: rows.map { $0.frame.maxY }.max() ?? 0)
+        let given = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        return CGSize(width: given ?? rows.map { $0.frame.maxX }.max() ?? 0, height: rows.map { $0.frame.maxY }.max() ?? 0)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for r in place(subviews, width: bounds.width) {
@@ -512,8 +534,9 @@ struct CCUsageRow: View {
 enum CCModels {
     struct Choice: Identifiable, Hashable { let id: String; let title: String; let detail: String }
     static let builtIn: [Choice] = [
+        Choice(id: "claude-opus-5-6", title: "Opus 5.6", detail: "Voreinstellung, am stärksten für schwierige Aufgaben"),
         Choice(id: "", title: "Standard", detail: "Was Claude Code für dein Konto vorsieht"),
-        Choice(id: "opus", title: "Opus", detail: "Am stärksten, für schwierige Aufgaben"),
+        Choice(id: "opus", title: "Opus", detail: "Immer das Opus, das Claude Code gerade verwendet"),
         Choice(id: "sonnet", title: "Sonnet", detail: "Schnell und sehr gut beim Programmieren"),
         Choice(id: "haiku", title: "Haiku", detail: "Am schnellsten, für kleine Dinge"),
         Choice(id: "opusplan", title: "Opus plant, Sonnet setzt um", detail: "Planen mit Opus, Umsetzen mit Sonnet"),

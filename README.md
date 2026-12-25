@@ -28,7 +28,7 @@ ClaudeDEV ist eine native Oberfläche für [Claude Code](https://code.claude.com
 | Chat | Freigabe | Plan |
 |:---:|:---:|:---:|
 | <img src="docs/images/chat-light.png" width="250" alt="Antwort mit Werkzeugkarten und Code"> | <img src="docs/images/permission-dark.png" width="250" alt="Freigabekarte mit Änderungen in Rot und Grün"> | <img src="docs/images/plan-light.png" width="250" alt="Plan mit Knöpfen zum Umsetzen"> |
-| Antworten erscheinen live, Werkzeuge als Karten | Nichts passiert ohne dein Tippen | Erst planen, dann umsetzen |
+| Antworten erscheinen live, Werkzeuge als Karten | Du entscheidest, was Claude darf | Erst planen, dann umsetzen |
 
 | Rückfrage | Verlauf | Projekte |
 |:---:|:---:|:---:|
@@ -41,7 +41,7 @@ ClaudeDEV ist eine native Oberfläche für [Claude Code](https://code.claude.com
 
 - **Live-Chat** mit Markdown, Tabellen, farbigem Code und einklappbarem Gedankengang
 - **Änderungen sehen:** jede Dateiänderung in Rot und Grün, auch bevor eine vorhandene Datei überschrieben wird
-- **Freigaben:** Erlauben, Immer erlauben (für die Sitzung) oder Ablehnen
+- **Freigaben:** Erlauben, Immer erlauben (für die Sitzung) oder Ablehnen. Wer nicht gefragt werden will, schaltet „Alles erlauben“ ein.
 - **Planen-Modus** und **Rückfragen** mit Auswahl oder eigener Antwort
 - **Slash-Befehle:** `/` tippen zeigt, was Claude Code gerade anbietet
 - **Bilder und Dateien** anhängen, auch HEIC-Fotos

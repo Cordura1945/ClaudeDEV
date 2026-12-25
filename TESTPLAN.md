@@ -1,4 +1,4 @@
-# Geräte-Abnahme · 0.5.0
+# Geräte-Abnahme · 0.6.0
 
 Nach Installation der signierten IPA. Für jede Zeile das tatsächliche Ergebnis notieren.
 
@@ -33,3 +33,4 @@ Nach Installation der signierten IPA. Für jede Zeile das tatsächliche Ergebnis
 | Überschreiben | „Ersetze den Inhalt von test.txt“ | Freigabe zeigt alten Inhalt rot, neuen grün |
 | Eigene Antwort | Rückfrage mit eigenem Text beantworten | Claude verwendet den Text |
 | HEIC | HEIC-Foto über „Datei hochladen“ | Vorschau, Claude beschreibt das Bild |
+| Alles erlauben | „+“ → „Alles erlauben“, dann eine Datei anlegen und einen Befehl ausführen lassen | Keine Freigabekarte; Pläne und Rückfragen erscheinen weiter. Nach dem Ausschalten fragt Claude wieder |

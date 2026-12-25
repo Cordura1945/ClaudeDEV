@@ -26,6 +26,11 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     @Published private(set) var selectedModel = ""
     @Published private(set) var activeModel = ""
     @Published private(set) var permissionMode = "default"
+    /// The person chose to allow every tool without being asked. Off unless they turned it on.
+    @Published private(set) var allowAll = false
+    /// How the last launch ended, when that was not normal, and the report to share.
+    @Published private(set) var crash: CCCrash?
+    private(set) var crashReport: URL?
     @Published private(set) var retrying = ""
     @Published private(set) var models: [String: String] = [:]
     @Published private(set) var turnStarted: Date?
@@ -62,6 +67,9 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     nonisolated static let interruptedKey = "claudedev.interruptedSession"
     nonisolated static let projectKey = "claudedev.project"
     nonisolated static let modelKey = "claudedev.model"
+    nonisolated static let defaultModel = "claude-opus-5-6"
+    nonisolated static let foregroundKey = "claudedev.wasInForeground"
+    nonisolated static let allowAllKey = "claudedev.allowAll"
     nonisolated static let modeKey = "claudedev.permissionMode"
     nonisolated static let tokenAccount = "oauth"
 
@@ -72,14 +80,22 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     var hasStarted: Bool { state != .idle }
     var pendingResume: String? { defaults.string(forKey: Self.resumeKey) ?? defaults.string(forKey: Self.interruptedKey) }
     func help(for command: String) -> String { reducer.commandHelp[command] ?? "" }
-    var preferredModel: String { defaults.string(forKey: Self.modelKey) ?? "" }
+    var preferredModel: String { defaults.string(forKey: Self.modelKey) ?? Self.defaultModel }
+    /// Claude is at work and not waiting for the person: Foundry keeps the app awake in the background then.
+    var needsToStayAwake: Bool { busy && pendingPermission == nil }
 
     nonisolated static var transcriptRoot: URL { TerminalSession.home.appendingPathComponent(".claude/projects", isDirectory: true) }
 
     private override init() {
         super.init()
         permissionMode = defaults.string(forKey: Self.modeKey) ?? "default"
-        selectedModel = defaults.string(forKey: Self.modelKey) ?? ""
+        allowAll = defaults.bool(forKey: Self.allowAllKey)
+        // 0.6.0 starts with Opus 5.6, once also where another model was set before; a choice made after that stays.
+        if !defaults.bool(forKey: "claudedev.opusDefault") {
+            defaults.set(true, forKey: "claudedev.opusDefault")
+            defaults.removeObject(forKey: Self.modelKey)
+        }
+        selectedModel = preferredModel
         projectFolder = defaults.string(forKey: Self.projectKey) ?? ""
     }
 
@@ -298,6 +314,22 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
 
     // MARK: permissions
 
+    func setAllowAll(_ on: Bool) {
+        allowAll = on
+        defaults.set(on, forKey: Self.allowAllKey)
+        if on { allowOpenTools(); publish() }
+    }
+    /// Answers every open tool request when "Alles erlauben" is on. Plans and questions need the person's own answer,
+    /// and in plan mode nothing is meant to change yet, so there the card stays.
+    private func allowOpenTools() {
+        guard allowAll, permissionMode != "plan" else { return }
+        for item in reducer.items {
+            guard case .permission(let p) = item.body, p.state == .pending, p.kind == .tool else { continue }
+            write(CCOutgoing.allow(p.requestID, inputJSON: p.inputJSON))
+            reducer.resolvePermission(p.requestID, .allowedAuto)
+        }
+    }
+
     /// `mode`: the permission mode an accepted plan is carried out in.
     func answer(_ p: CCPermission, allow: Bool, always: Bool = false, mode: String? = nil, message: String? = nil) {
         guard p.state == .pending else { return }
@@ -399,6 +431,8 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
                     write(CCOutgoing.unsupported(id, subtype))
                     HengeLog.log("claudedev", "chat: refused a request this app cannot answer (\(subtype.prefix(40)))")
                 case .permissionAsked:
+                    allowOpenTools()
+                    guard reducer.pendingPermission != nil else { continue }
                     rememberOverwritten()
                     notify("Freigabe nötig", "Claude Code wartet auf deine Entscheidung.", key: "permission")
                 case .turnFinished(let ok): finished = ok
@@ -408,14 +442,33 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
         if !booted { booted = true }
         if commands != reducer.slashCommands { commands = reducer.slashCommands }
         if state == .starting { state = reducer.busy ? .working : .ready }
+        logProgress()
         if let ok = finished {
             state = .ready
             turnStarted = nil
-            defaults.removeObject(forKey: Self.interruptedKey)
+            if !backgrounded { defaults.removeObject(forKey: Self.interruptedKey) }
             notify(ok ? "Antwort fertig" : "Antwort mit Fehler", ok ? "Claude Code ist fertig." : "Öffne ClaudeDEV für Details.", key: "done")
             endBackgroundTask()
         }
         publish()
+    }
+
+    private var loggedTool = ""
+    private var loggedAt = Date.distantPast
+    /// Only names and memory, never contents: what a crash report needs to say what was going on.
+    private func logProgress() {
+        for item in reducer.items.reversed() {
+            guard case .tool(let t) = item.body else { continue }
+            guard t.id != loggedTool else { break }
+            loggedTool = t.id
+            loggedAt = Date()
+            HengeLog.log("claudedev", "chat: tool \(t.name.prefix(60))")
+            HengeLog.logFootprint("tool")
+            return
+        }
+        guard reducer.busy, Date().timeIntervalSince(loggedAt) > 20 else { return }
+        loggedAt = Date()
+        HengeLog.logFootprint("chat")
     }
 
     private func publish() {
@@ -447,8 +500,26 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     func configure() {
         UNUserNotificationCenter.current().delegate = self
         refreshPermission()
+        readLastEnd()
         restorePending()
     }
+    private func readLastEnd() {
+        let was = defaults.bool(forKey: Self.foregroundKey)
+        defaults.set(false, forKey: Self.foregroundKey)
+        let file = HengeLog.logFileURL.deletingLastPathComponent().appendingPathComponent("henge-prev.log")
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return }
+        defer { try? handle.close() }
+        let end = (try? handle.seekToEnd()) ?? 0
+        try? handle.seek(toOffset: end > 200_000 ? end - 200_000 : 0)
+        let log = String(decoding: (try? handle.readToEnd()) ?? Data(), as: UTF8.self)
+        guard let found = CCCrash.find(log: log, foreground: was) else { return }
+        let info = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let head = "ClaudeDEV \(info) · iOS \(UIDevice.current.systemVersion)\nErhöhtes Speicherlimit: \(Entitlements.increasedMemory ? "ja" : "nein") · \(Entitlements.memoryLimitAtLaunch >> 20) MB beim Start\n\(found.text)\n\n"
+        let report = FileManager.default.temporaryDirectory.appendingPathComponent("ClaudeDEV-Absturzbericht.txt")
+        if (try? (head + CCCrash.excerpt(log)).write(to: report, atomically: true, encoding: .utf8)) != nil { crashReport = report }
+        crash = found
+    }
+    func dismissCrash() { crash = nil }
     func refreshPermission() {
         UNUserNotificationCenter.current().getNotificationSettings { s in
             let ok = s.authorizationStatus == .authorized || s.authorizationStatus == .provisional
@@ -462,6 +533,11 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     }
     func background(_ isBackground: Bool) {
         backgrounded = isBackground
+        defaults.set(!isBackground, forKey: Self.foregroundKey)
+        // iOS may close a waiting app too: the chat then comes back at the next launch.
+        if let id = liveSession, !isExited {
+            if isBackground { defaults.set(id, forKey: Self.interruptedKey) } else if !busy { defaults.removeObject(forKey: Self.interruptedKey) }
+        }
         guard isBackground else { endBackgroundTask(); refreshPermission(); return }
         guard state == .working, bgTask == .invalid else { return }
         // Foundry's KeepAlive (if switched on) keeps the process going; this only asks iOS for the usual extra minutes.

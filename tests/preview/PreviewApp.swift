@@ -20,10 +20,15 @@ struct PreviewRoot: View {
         .task {
             let engine = ClaudeEngine.shared
             if Script.scene == "selftest" { await SelfTest.run(); return }
+            if Script.scene == "crash" {
+                try? "footprint[tool]: available-before-jetsam=90.0 MiB".write(to: HengeLog.logFileURL.deletingLastPathComponent().appendingPathComponent("henge-prev.log"), atomically: true, encoding: .utf8)
+                UserDefaults.standard.set(true, forKey: ClaudeEngine.foregroundKey)
+            }
             engine.configure()
+            engine.setAllowAll(Script.scene == "allowall")
             try? await Task.sleep(for: .milliseconds(400))
             switch Script.scene {
-            case "chat", "permission", "table": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
+            case "chat", "permission", "table", "allowall": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
             case "plan", "question": engine.send("Ich hätte gern ein Widget für die Wetter-App.", attachments: [])
             default: break
             }
@@ -58,7 +63,7 @@ enum Demo {
     static func settle() async { try? await Task.sleep(for: .milliseconds(200)) }
     static func run() async {
         let e = ClaudeEngine.shared, t = TerminalSession.shared, d = UserDefaults.standard
-        for k in [ClaudeEngine.resumeKey, ClaudeEngine.interruptedKey, ClaudeEngine.projectKey, ClaudeEngine.modelKey, ClaudeEngine.modeKey] { d.removeObject(forKey: k) }
+        for k in [ClaudeEngine.resumeKey, ClaudeEngine.interruptedKey, ClaudeEngine.projectKey, ClaudeEngine.modelKey, ClaudeEngine.modeKey, ClaudeEngine.allowAllKey] { d.removeObject(forKey: k) }
         let a = "aaaaaaaa-0000-0000-0000-000000000000", b = "bbbbbbbb-0000-0000-0000-000000000000"
 
         // A chat cut off at the last launch comes back, and starts in the folder it was held in.
@@ -69,11 +74,16 @@ enum Demo {
         let file = dir.appendingPathComponent(a + ".jsonl")
         try? #"{"type":"user","cwd":"/old/Documents/Projects/My-App","message":{"role":"user","content":"Früher"}}"#.appending("\n").write(to: file, atomically: true, encoding: .utf8)
         d.set(a, forKey: ClaudeEngine.interruptedKey)
+        try? "footprint[tool]: available-before-jetsam=90.0 MiB".write(to: HengeLog.logFileURL.deletingLastPathComponent().appendingPathComponent("henge-prev.log"), atomically: true, encoding: .utf8)
+        d.set(true, forKey: ClaudeEngine.foregroundKey)
         e.configure()
         for _ in 0..<25 where e.items.isEmpty { await settle() } // the first read right after installing is slow
         check(e.items.count == 1 && e.sessionID == a, "interrupted chat restored: \(e.items.count) \(e.sessionID ?? "nil")")
         check(e.send("Weiter", attachments: []), "sent")
         check(t.argv.contains("--resume") && t.argv.contains(a), "started with --resume")
+        check(t.argv.contains("claude-opus-5-6") && e.selectedModel == "claude-opus-5-6", "starts with Opus 5.6")
+        check(e.crash?.kind == .memory && e.crashReport != nil, "says why the last launch ended")
+        check(e.needsToStayAwake, "stays awake while Claude works")
         check(t.cwd == project.path, "in the chat's folder: \(t.cwd ?? "nil")")
         check(e.state == .working && !e.booted, "working, not booted")
         t.emit(#"{"type":"system","subtype":"init","session_id":"\#(a)","model":"claude-opus-5-6"}"#)
@@ -92,9 +102,41 @@ enum Demo {
         check(e.pendingPermission != nil, "asked")
         e.stop()
         check(e.pendingPermission == nil && t.written.filter { $0.contains("\"deny\"") }.count == 2, "both denied by stop")
+
+        // "Alles erlauben": what is open and what comes is allowed; questions and plan mode still wait.
+        func ask(_ id: String, _ tool: String = "Bash", _ input: String = #"{"command":"ls"}"#) async {
+            t.emit(#"{"type":"control_request","request_id":"\#(id)","request":{"subtype":"can_use_tool","tool_name":"\#(tool)","input":\#(input)}}"#)
+            await settle()
+        }
+        func allowed(_ id: String) -> Bool { t.written.contains { $0.contains("\"\(id)\"") && $0.contains("\"allow\"") } }
+        check(!e.allowAll, "off at first")
+        await ask("x1")
+        check(e.pendingPermission != nil && !allowed("x1"), "asks while it is off")
+        e.setAllowAll(true)
+        check(e.pendingPermission == nil && allowed("x1"), "allows what is open")
+        await ask("x2")
+        check(e.pendingPermission == nil && allowed("x2"), "allows what comes")
+        await ask("x3", "AskUserQuestion", #"{"questions":[{"question":"Farbe?","header":"Farbe","multiSelect":false,"options":[{"label":"Rot"},{"label":"Blau"}]}]}"#)
+        check(e.pendingPermission != nil && !allowed("x3"), "a question still waits")
+        if let p = e.pendingPermission { e.answer(p, questions: ["Farbe?": "Rot"]) }
+        e.setPermissionMode("plan")
+        await ask("x4")
+        check(e.pendingPermission != nil && !allowed("x4"), "plan mode still asks")
+        if let p = e.pendingPermission { e.answer(p, allow: false) }
+        e.setPermissionMode("default")
+        e.setAllowAll(false)
+        await ask("x5")
+        check(e.pendingPermission != nil && !allowed("x5"), "asks again when it is off")
         Script.result(cost: 1, session: a)
         await settle()
         check(e.state == .ready && d.string(forKey: ClaudeEngine.interruptedKey) == nil, "finished and forgotten")
+
+        // iOS may close the waiting app in the background: the chat is remembered only for that time.
+        check(!e.needsToStayAwake, "may rest when finished")
+        e.background(true)
+        check(d.string(forKey: ClaudeEngine.interruptedKey) == a, "remembered in the background")
+        e.background(false)
+        check(d.string(forKey: ClaudeEngine.interruptedKey) == nil, "forgotten back on screen")
 
         // A new chat and at once a message: the result of /clear does not end it.
         e.newChat()
