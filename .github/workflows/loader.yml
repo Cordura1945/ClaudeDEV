@@ -20,6 +20,5 @@ jobs:
           path: Henge
           persist-credentials: false
       - run: |
-          cp -R Henge Before; (bash ClaudeDEV/tests/loader/run.sh Before 2>&1 | tail -40) || echo "BEFORE: failed"
           python3 ClaudeDEV/scripts/apply_overlay.py Henge
           bash ClaudeDEV/tests/loader/run.sh Henge
