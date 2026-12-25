@@ -17,6 +17,11 @@ struct CCCrash: Equatable {
             let number = l.split(separator: " ").first { Int($0) != nil } ?? "?"
             return CCCrash(kind: .program, text: "Ein Programm ist abgestürzt (Signal \(number)) und hat die App mitgerissen.")
         }
+        // A program that hit a trap is ended alone; when the app went right after it, it took the app with it.
+        if foreground, let l = lines.suffix(12).last(where: { $0.contains(": terminated: the tool ") }) {
+            let name = l.components(separatedBy: ": terminated: the tool ")[0].split(separator: "/").last.map(String.init) ?? "Ein Programm"
+            return CCCrash(kind: .program, text: "„\(name.prefix(60))“ ist abgestürzt und hat die App mitgerissen.")
+        }
         guard foreground, !lines.contains(where: { $0.contains("(willTerminate)") }) else { return nil }
         let free = lines.reversed().lazy.compactMap { l -> Double? in
             guard let r = l.range(of: "available-before-jetsam=") else { return nil }
@@ -29,10 +34,10 @@ struct CCCrash: Equatable {
         return CCCrash(kind: .unknown, text: "ClaudeDEV wurde unerwartet beendet.")
     }
 
-    /// The end of the log without anything that opens an account.
+    /// The end of the log without anything that opens an account, and without the commands themselves.
     static func excerpt(_ log: String, lines: Int = 400) -> String {
         var out = log.split(separator: "\n", omittingEmptySubsequences: false).suffix(lines).joined(separator: "\n")
-        for secret in [#"sk-ant-[A-Za-z0-9_\-]+"#, #"gh[pousr]_[A-Za-z0-9]+"#, #"github_pat_[A-Za-z0-9_]+"#, #"(?i)bearer\s+\S+"#] {
+        for secret in [#"sk-ant-[A-Za-z0-9_\-]+"#, #"gh[pousr]_[A-Za-z0-9]+"#, #"github_pat_[A-Za-z0-9_]+"#, #"(?i)bearer\s+\S+"#, #"\b(0x)?[0-9a-fA-F]{64}\b"#, #"(?<=terminal: run: )[^\n]+"#] {
             out = out.replacingOccurrences(of: secret, with: "[entfernt]", options: .regularExpression)
         }
         return out

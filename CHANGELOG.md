@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.6.1
+
+- Behoben: Wurde ein Swift-Programm neu gebaut und im selben App-Start noch einmal ausgeführt, konnte es die ganze App abstürzen lassen
+- Der Absturzbericht nennt das Programm, das die App mitgerissen hat, und enthält keine ausgeführten Befehle mehr
+
 ## 0.6.0
 
 - Opus 5.6 ist das voreingestellte Modell

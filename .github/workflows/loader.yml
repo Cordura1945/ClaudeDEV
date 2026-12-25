@@ -1,0 +1,24 @@
+# Runs rebuilt Swift programs in Foundry's loader, with the overlay's change to it.
+name: Loader
+on:
+  push:
+    paths: ["scripts/**", "tests/loader/**", ".github/workflows/loader.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: ClaudeDEV, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with:
+          repository: Tomba247/Henge
+          ref: 7ab3c5502ed93d11dd6a8534e58d6b7954e82151
+          path: Henge
+          persist-credentials: false
+      - run: |
+          python3 ClaudeDEV/scripts/apply_overlay.py Henge
+          bash ClaudeDEV/tests/loader/run.sh Henge

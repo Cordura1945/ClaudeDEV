@@ -7,6 +7,7 @@ Overlay repo: patches a pinned Foundry (Tomba247/Henge @ 7ab3c55) and adds Overl
 - One program per app launch (Foundry): new chat = `/clear`, resume = `--resume` at start only.
 - Tests: `sh tests/run.sh <Foundry checkout>` (logic + overlay). `tests/preview`: the real UI against stubs, for the engine
   self test and the README's screenshots (workflow "Preview"). CCProtocol, CCMarkdownParser, DiffEngine, CCCrash: Foundation only.
+- `tests/loader`: a Swift program rebuilt and run again in one launch, in Foundry's loader on a Mac (workflow "Loader").
 - Version: `VERSION`; raise `BUILD` in `scripts/apply_overlay.py` with every release.
   On the phone: Projects/ClaudeDEV-ProtoTest (tool) and Projects/ClaudeDEV-Check (stubs, compile check; `sh sync.sh` first).
 - IPA: GitHub Actions "Build ClaudeDEV IPA" (manual). The full Foundry build cannot run on the phone (kit/ missing).
