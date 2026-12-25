@@ -13,7 +13,9 @@ for n in 1 2 3 4 5 6; do
     echo "struct Result$n: Codable, Equatable { var name: String; var list: [Int: A${n}x1]; var kind: E${n}x1; var more: [String: [Double]]? }"
     echo "let r = Result$n(name: \"x\", list: [1: A${n}x1()], kind: .a, more: [\"k\": [1.5]])"
     echo "let back = try! JSONDecoder().decode(Result$n.self, from: JSONEncoder().encode(r))"
-    echo "print(back == r && (r as Any) is any Codable && !(r as Any is any P1) ? \"build $n ok\" : \"build $n WRONG\")"
+    # write, not print: in the app print goes through a part of Foundry this test does without
+    echo "let said = (back == r && (r as Any) is any Codable && !(r as Any is any P1) ? \"build $n ok\" : \"build $n WRONG\") + \"\\n\""
+    echo "write(1, said, said.utf8.count)"
   } > "$out/main.swift"
   swiftc -O -target arm64-apple-macos13 "$out/main.swift" -o "$out/build$n"
 done
