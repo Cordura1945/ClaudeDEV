@@ -8,6 +8,7 @@ struct DEVSetupView: View {
     @ObservedObject private var apps = MacAppsStore.shared
     @ObservedObject private var jit = JITCoordinator.shared
     @Environment(\.dismiss) private var dismiss
+    @State private var askAllowAll = false
     @AppStorage("claudedev.notifications") private var notifications = false
     @AppStorage("claudedev.name") private var name = ""
     @State private var showApps = false
@@ -51,9 +52,11 @@ struct DEVSetupView: View {
                     Text("Dateiänderungen automatisch").tag("acceptEdits")
                     Text("Erst planen").tag("plan")
                 }
+                Toggle("Alles erlauben", isOn: Binding(get: { engine.allowAll }, set: { if $0 { askAllowAll = true } else { engine.setAllowAll(false) } }))
             } header: { Text("Chat") } footer: {
-                Text("„Erst planen“: Claude zeigt dir zuerst einen Plan und setzt ihn nach deinem OK um. Befehle im Terminal fragt Claude immer vorher.")
+                Text("„Alles erlauben“: Claude arbeitet ohne Freigaben durch. Nur Pläne und Rückfragen beantwortest du weiter selbst. Ist es aus, fragt Claude vor Befehlen im Terminal.\n„Erst planen“: Claude zeigt dir zuerst einen Plan und setzt ihn nach deinem OK um.")
             }
+            .modifier(CCAllowAllConfirm(shown: $askAllowAll))
 
             Section {
                 Toggle("Mitteilungen", isOn: $notifications)

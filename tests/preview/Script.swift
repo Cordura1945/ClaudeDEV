@@ -31,7 +31,7 @@ enum Script {
         if scene == "selftest" { return } // the test answers itself
         emit(#"{"type":"system","subtype":"init","session_id":"\#(session)","model":"claude-opus-5-6","permissionMode":"default"}"#)
         switch scene {
-        case "chat":
+        case "chat", "allowall":
             tool("t1", "Read", #"{"file_path":"/Projects/Wetter/Sources/WeatherView.swift"}"#, output: "import SwiftUI\n…")
             tool("t2", "Edit", edit, output: "ok")
             tool("t3", "Bash", #"{"command":"make ipa","description":"App bauen"}"#, output: "Built Wetter.ipa (1.8 MB)")

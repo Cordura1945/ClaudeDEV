@@ -26,6 +26,8 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     @Published private(set) var selectedModel = ""
     @Published private(set) var activeModel = ""
     @Published private(set) var permissionMode = "default"
+    /// The person chose to allow every tool without being asked. Off unless they turned it on.
+    @Published private(set) var allowAll = false
     @Published private(set) var retrying = ""
     @Published private(set) var models: [String: String] = [:]
     @Published private(set) var turnStarted: Date?
@@ -62,6 +64,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     nonisolated static let interruptedKey = "claudedev.interruptedSession"
     nonisolated static let projectKey = "claudedev.project"
     nonisolated static let modelKey = "claudedev.model"
+    nonisolated static let allowAllKey = "claudedev.allowAll"
     nonisolated static let modeKey = "claudedev.permissionMode"
     nonisolated static let tokenAccount = "oauth"
 
@@ -79,6 +82,7 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
     private override init() {
         super.init()
         permissionMode = defaults.string(forKey: Self.modeKey) ?? "default"
+        allowAll = defaults.bool(forKey: Self.allowAllKey)
         selectedModel = defaults.string(forKey: Self.modelKey) ?? ""
         projectFolder = defaults.string(forKey: Self.projectKey) ?? ""
     }
@@ -298,6 +302,22 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
 
     // MARK: permissions
 
+    func setAllowAll(_ on: Bool) {
+        allowAll = on
+        defaults.set(on, forKey: Self.allowAllKey)
+        if on { allowOpenTools(); publish() }
+    }
+    /// Answers every open tool request when "Alles erlauben" is on. Plans and questions need the person's own answer,
+    /// and in plan mode nothing is meant to change yet, so there the card stays.
+    private func allowOpenTools() {
+        guard allowAll, permissionMode != "plan" else { return }
+        for item in reducer.items {
+            guard case .permission(let p) = item.body, p.state == .pending, p.kind == .tool else { continue }
+            write(CCOutgoing.allow(p.requestID, inputJSON: p.inputJSON))
+            reducer.resolvePermission(p.requestID, .allowedAuto)
+        }
+    }
+
     /// `mode`: the permission mode an accepted plan is carried out in.
     func answer(_ p: CCPermission, allow: Bool, always: Bool = false, mode: String? = nil, message: String? = nil) {
         guard p.state == .pending else { return }
@@ -399,6 +419,8 @@ final class ClaudeEngine: NSObject, ObservableObject, UNUserNotificationCenterDe
                     write(CCOutgoing.unsupported(id, subtype))
                     HengeLog.log("claudedev", "chat: refused a request this app cannot answer (\(subtype.prefix(40)))")
                 case .permissionAsked:
+                    allowOpenTools()
+                    guard reducer.pendingPermission != nil else { continue }
                     rememberOverwritten()
                     notify("Freigabe nötig", "Claude Code wartet auf deine Entscheidung.", key: "permission")
                 case .turnFinished(let ok): finished = ok

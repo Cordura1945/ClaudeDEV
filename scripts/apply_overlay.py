@@ -5,7 +5,7 @@ import argparse, shutil, subprocess, plistlib, hashlib, json
 PIN = "7ab3c5502ed93d11dd6a8534e58d6b7954e82151"
 HERE = Path(__file__).resolve().parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-BUILD = "6"  # raise with every release, or iOS may refuse to install over the old one
+BUILD = "7"  # raise with every release, or iOS may refuse to install over the old one
 def apply(root: Path, fixture=False):
     root = root.resolve()
     ios = root / "ios/Henge"

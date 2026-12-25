@@ -21,9 +21,10 @@ struct PreviewRoot: View {
             let engine = ClaudeEngine.shared
             if Script.scene == "selftest" { await SelfTest.run(); return }
             engine.configure()
+            engine.setAllowAll(Script.scene == "allowall")
             try? await Task.sleep(for: .milliseconds(400))
             switch Script.scene {
-            case "chat", "permission", "table": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
+            case "chat", "permission", "table", "allowall": engine.send("Mach die Temperatur größer und lass sie sich weich ändern.", attachments: [])
             case "plan", "question": engine.send("Ich hätte gern ein Widget für die Wetter-App.", attachments: [])
             default: break
             }
@@ -58,7 +59,7 @@ enum Demo {
     static func settle() async { try? await Task.sleep(for: .milliseconds(200)) }
     static func run() async {
         let e = ClaudeEngine.shared, t = TerminalSession.shared, d = UserDefaults.standard
-        for k in [ClaudeEngine.resumeKey, ClaudeEngine.interruptedKey, ClaudeEngine.projectKey, ClaudeEngine.modelKey, ClaudeEngine.modeKey] { d.removeObject(forKey: k) }
+        for k in [ClaudeEngine.resumeKey, ClaudeEngine.interruptedKey, ClaudeEngine.projectKey, ClaudeEngine.modelKey, ClaudeEngine.modeKey, ClaudeEngine.allowAllKey] { d.removeObject(forKey: k) }
         let a = "aaaaaaaa-0000-0000-0000-000000000000", b = "bbbbbbbb-0000-0000-0000-000000000000"
 
         // A chat cut off at the last launch comes back, and starts in the folder it was held in.
@@ -92,6 +93,31 @@ enum Demo {
         check(e.pendingPermission != nil, "asked")
         e.stop()
         check(e.pendingPermission == nil && t.written.filter { $0.contains("\"deny\"") }.count == 2, "both denied by stop")
+
+        // "Alles erlauben": what is open and what comes is allowed; questions and plan mode still wait.
+        func ask(_ id: String, _ tool: String = "Bash", _ input: String = #"{"command":"ls"}"#) async {
+            t.emit(#"{"type":"control_request","request_id":"\#(id)","request":{"subtype":"can_use_tool","tool_name":"\#(tool)","input":\#(input)}}"#)
+            await settle()
+        }
+        func allowed(_ id: String) -> Bool { t.written.contains { $0.contains("\"\(id)\"") && $0.contains("\"allow\"") } }
+        check(!e.allowAll, "off at first")
+        await ask("x1")
+        check(e.pendingPermission != nil && !allowed("x1"), "asks while it is off")
+        e.setAllowAll(true)
+        check(e.pendingPermission == nil && allowed("x1"), "allows what is open")
+        await ask("x2")
+        check(e.pendingPermission == nil && allowed("x2"), "allows what comes")
+        await ask("x3", "AskUserQuestion", #"{"questions":[{"question":"Farbe?","header":"Farbe","multiSelect":false,"options":[{"label":"Rot"},{"label":"Blau"}]}]}"#)
+        check(e.pendingPermission != nil && !allowed("x3"), "a question still waits")
+        if let p = e.pendingPermission { e.answer(p, questions: ["Farbe?": "Rot"]) }
+        e.setPermissionMode("plan")
+        await ask("x4")
+        check(e.pendingPermission != nil && !allowed("x4"), "plan mode still asks")
+        if let p = e.pendingPermission { e.answer(p, allow: false) }
+        e.setPermissionMode("default")
+        e.setAllowAll(false)
+        await ask("x5")
+        check(e.pendingPermission != nil && !allowed("x5"), "asks again when it is off")
         Script.result(cost: 1, session: a)
         await settle()
         check(e.state == .ready && d.string(forKey: ClaudeEngine.interruptedKey) == nil, "finished and forgotten")

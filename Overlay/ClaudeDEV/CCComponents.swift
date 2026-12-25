@@ -285,6 +285,7 @@ struct CCPermissionCard: View {
     @ObservedObject private var engine = ClaudeEngine.shared
     @State private var answers: [String: Set<String>] = [:]
     @State private var own: [String: String] = [:]
+    @State private var askAllowAll = false
     init(permission: CCPermission) { self.permission = permission }
     var body: some View {
         if permission.kind == .tool && !pending { decidedTool } else { card }
@@ -307,6 +308,7 @@ struct CCPermissionCard: View {
         switch permission.state {
         case .pending: EmptyView()
         case .allowed: Label("Erlaubt", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
+        case .allowedAuto: Label("Automatisch erlaubt", systemImage: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
         case .allowedAlways: Label("Immer erlaubt", systemImage: "checkmark.seal").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.added)
         case .denied: Label("Abgelehnt", systemImage: "xmark").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
         case .cancelled: Label("Nicht mehr nötig", systemImage: "minus.circle").font(.footnote.weight(.medium)).foregroundStyle(DEVStyle.muted)
@@ -342,7 +344,11 @@ struct CCPermissionCard: View {
                     Button { engine.answer(permission, allow: true, always: true) } label: { pill("Immer erlauben") }
                 }
                 Button { engine.answer(permission, allow: false) } label: { pill("Ablehnen") }
+                if !engine.allowAll && engine.permissionMode != "plan" {
+                    Button { askAllowAll = true } label: { pill("Nie mehr fragen") }
+                }
             }.buttonStyle(.plain)
+            .modifier(CCAllowAllConfirm(shown: $askAllowAll))
         }
     }
     /// Once decided, one line is enough: the tool's own card shows the rest.
@@ -363,10 +369,10 @@ struct CCPermissionCard: View {
             if pending {
                 CCFlow(spacing: 8) {
                     Button { engine.answer(permission, allow: true, mode: "default") } label: { pill("Plan umsetzen", prominent: true) }
-                    Button { engine.answer(permission, allow: true, mode: "acceptEdits") } label: { pill("Umsetzen ohne Rückfrage bei Dateien") }
+                    if !engine.allowAll { Button { engine.answer(permission, allow: true, mode: "acceptEdits") } label: { pill("Umsetzen ohne Rückfrage bei Dateien") } }
                     Button { engine.answer(permission, allow: false) } label: { pill("Plan ändern") }
                 }.buttonStyle(.plain)
-                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll. Befehle fragt Claude in jedem Fall einzeln.").font(.caption).foregroundStyle(DEVStyle.muted)
+                Text("„Plan ändern“: Claude wartet, dann schreibst du, was anders sein soll." + (engine.allowAll ? "" : " Befehle fragt Claude in jedem Fall einzeln.")).font(.caption).foregroundStyle(DEVStyle.muted)
             } else { stateLine }
         }
     }
@@ -431,6 +437,21 @@ struct CCPermissionCard: View {
             .foregroundStyle(prominent ? Color.white : DEVStyle.ink)
             .padding(.horizontal, 12).frame(minHeight: 38)
             .background(prominent ? DEVStyle.accent : DEVStyle.bubble, in: Capsule())
+    }
+}
+
+/// Says once, before it is turned on, what "Alles erlauben" means.
+struct CCAllowAllConfirm: ViewModifier {
+    @Binding var shown: Bool
+    @ObservedObject private var engine = ClaudeEngine.shared
+    init(shown: Binding<Bool>) { _shown = shown }
+    func body(content: Content) -> some View {
+        content.alert("Alles erlauben?", isPresented: $shown) {
+            Button("Alles erlauben") { engine.setAllowAll(true) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Claude ändert und löscht dann Dateien in ClaudeDEV, führt Befehle aus und nutzt verbundene Dienste wie GitHub, ohne dich zu fragen. Das gilt auch für neue Chats, bis du es ausschaltest.")
+        }
     }
 }
 

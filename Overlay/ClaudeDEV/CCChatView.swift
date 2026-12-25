@@ -30,6 +30,7 @@ struct DEVChatView: View {
     @State private var showTerminal = false
     @State private var showApps = false
     @State private var alert: String?
+    @State private var askAllowAll = false
     @State private var atBottom = true
     @State private var scrollRequest = 0
     @FocusState private var focused: Bool
@@ -82,6 +83,7 @@ struct DEVChatView: View {
         .fullScreenCover(isPresented: $showTerminal) {
             if let app = engine.claudeApp { MacTerminalView(app: app, arguments: UserDefaults.standard.string(forKey: "terminal.arguments") ?? "") }
         }
+        .modifier(CCAllowAllConfirm(shown: $askAllowAll))
         .alert("ClaudeDEV", isPresented: Binding(get: { alert != nil }, set: { if !$0 { alert = nil } })) {
             Button("OK") { alert = nil }
         } message: { Text(alert ?? "") }
@@ -247,6 +249,8 @@ struct DEVChatView: View {
                 if case .permission(let p) = item.body, p.kind != .tool { return p.toolUseID } else { return nil }
             })
             if !carded.isEmpty { out[i].replies.removeAll { carded.contains($0.id) } }
+            // Allowed without asking: the tool's card is enough.
+            out[i].replies.removeAll { if case .permission(let p) = $0.body { return p.state == .allowedAuto } else { return false } }
         }
         return out
     }
@@ -403,6 +407,7 @@ struct DEVChatView: View {
             && !engine.busy && engine.pendingPermission == nil && engine.blocker == nil
     }
     private var modeLabel: (String, String)? {
+        if engine.allowAll && engine.permissionMode != "plan" { return ("Alles erlaubt", "checkmark.shield") }
         switch engine.permissionMode {
         case "plan": return ("Planen", "list.bullet.clipboard")
         case "acceptEdits": return ("Änderungen automatisch", "pencil.and.outline")
@@ -425,7 +430,7 @@ struct DEVChatView: View {
                 HStack(spacing: 6) {
                     plusMenu
                     if let mode = modeLabel {
-                        Button { engine.setPermissionMode("default") } label: {
+                        Button { if engine.allowAll && engine.permissionMode != "plan" { engine.setAllowAll(false) } else { engine.setPermissionMode("default") } } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: mode.1).font(.system(size: 11, weight: .semibold))
                                 Text(mode.0).font(.system(size: 13, weight: .medium))
@@ -529,8 +534,13 @@ struct DEVChatView: View {
             Button { engine.setPermissionMode(engine.permissionMode == "plan" ? "default" : "plan") } label: {
                 Label(engine.permissionMode == "plan" ? "Planen-Modus aus" : "Planen-Modus", systemImage: "list.bullet.clipboard")
             }
-            Button { engine.setPermissionMode(engine.permissionMode == "acceptEdits" ? "default" : "acceptEdits") } label: {
-                Label(engine.permissionMode == "acceptEdits" ? "Änderungen wieder bestätigen" : "Änderungen automatisch annehmen", systemImage: "pencil.and.outline")
+            if !engine.allowAll {
+                Button { engine.setPermissionMode(engine.permissionMode == "acceptEdits" ? "default" : "acceptEdits") } label: {
+                    Label(engine.permissionMode == "acceptEdits" ? "Änderungen wieder bestätigen" : "Änderungen automatisch annehmen", systemImage: "pencil.and.outline")
+                }
+            }
+            Button { if engine.allowAll { engine.setAllowAll(false) } else { askAllowAll = true } } label: {
+                Label(engine.allowAll ? "Wieder vorher fragen" : "Alles erlauben", systemImage: "checkmark.shield")
             }
             Divider()
             Button { showModels = true } label: { Label("Modell wählen", systemImage: "cpu") }

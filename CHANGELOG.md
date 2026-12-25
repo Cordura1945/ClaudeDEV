@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.0
+
+- „Alles erlauben“: Claude arbeitet ohne Freigaben durch, auch in neuen Chats. Einschalten über „+“, die Einstellungen oder „Nie mehr fragen“ auf einer Freigabekarte. Anfangs ausgeschaltet.
+
 ## 0.5.1
 
 - Behoben: In Tabellen mit längerem Text überlappten die Zeilen

@@ -33,7 +33,7 @@ shot() { # scene, appearance
   xcrun simctl io "$device" screenshot "$out/$1-$2.png" >/dev/null 2>&1
 }
 shot empty dark
-shot empty light; shot chat dark; shot table dark; shot chat light; shot permission dark; shot permission light
+shot empty light; shot chat dark; shot table dark; shot allowall dark; shot chat light; shot permission dark; shot permission light
 shot plan light; shot question dark; shot drawer dark; shot settings light; shot workspace dark; shot setup dark
 ls "$out"
 exit $passed

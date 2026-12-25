@@ -10,5 +10,6 @@ Overlay repo: patches a pinned Foundry (Tomba247/Henge @ 7ab3c55) and adds Overl
 - Version: `VERSION`; raise `BUILD` in `scripts/apply_overlay.py` with every release.
   On the phone: Projects/ClaudeDEV-ProtoTest (tool) and Projects/ClaudeDEV-Check (stubs, compile check; `sh sync.sh` first).
 - IPA: GitHub Actions "Build ClaudeDEV IPA" (manual). The full Foundry build cannot run on the phone (kit/ missing).
-- Safety: permissions only on an explicit tap; no secrets in logs (OAuth token only in Keychain + process env).
+- Safety: permissions only on an explicit tap, or by "Alles erlauben" (`allowAll`), which is off by default and turned on
+  only by the person, after a warning; plans and questions always wait for the person; no secrets in logs (OAuth token only in Keychain + process env).
 - UI language German, Du-Form; colors only from DEVStyle (Claudia palette).
