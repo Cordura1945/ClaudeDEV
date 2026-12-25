@@ -18,6 +18,9 @@ void henge_ios_release_high_room(void) {}
 void henge_tool_print(void) {}
 void henge_tool_debug_print(void) {}
 void henge_tool_swift(void) {}
+/* Swift parts of the app, not used here. */
+void *henge_tool_read_line(void) { return NULL; }
+void *henge_tool_swift_args(int argc, const char *const *argv) { (void)argc, (void)argv; return NULL; }
 int henge_vm_state(void) { return 0; }
 HengeDualMapping *henge_ios_jit_get_mapping(void) { return &mapping; }
 static char said[4096];
