@@ -1,0 +1,501 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Preview.xcodeproj -scheme Preview -sdk iphonesimulator -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz build
+
+Build settings from command line:
+    SDKROOT = iphonesimulator26.5
+
+2026-12-25 05:51:56.478 xcodebuild[1513:8141] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'Preview' in project 'Preview' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 802671aae47e7694dde015efe31b5445
+Build description path: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/XCBuildData/802671aae47e7694dde015efe31b5445.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview-4b2e9035a65251848eaadb900f1dde09-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview-4b2e9035a65251848eaadb900f1dde09-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Preview.xcodeproj
+    builtin-create-build-directory /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/empty-Preview.plist (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/empty-Preview.plist
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyStaticMetadataFileList (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyMetadataFileList (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyMetadataFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-project-headers.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-project-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-own-target-headers.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-own-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-generated-files.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-generated-files.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-non-framework-target-headers.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-target-headers.hmap (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-target-headers.hmap
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibPath-normal-arm64.txt (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibInstallName-normal-arm64.txt (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_const_extract_protocols.json (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_const_extract_protocols.json
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftConstValuesFileList (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.LinkFileList (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.LinkFileList
+
+WriteAuxiliaryFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-OutputFileMap.json (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    write-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-OutputFileMap.json
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/__preview.dylib normal (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -install_name @rpath/Preview.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_dependency_info.dat -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/__preview.dylib
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/unthinned (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/unthinned
+
+MkDir /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /bin/mkdir -p /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets --compile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app --output-format human-readable-text --notices --warnings --export-dependency-info /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_dependencies --output-partial-info-plist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphonesimulator --bundle-identifier com.claudedev.preview --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.h
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets --compile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_dependencies_thinned --output-partial-info-plist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,1 --filter-for-device-os-version 26.5 --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist_thinned
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Preview normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Preview -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-Swift.h -working-directory /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_stdbool-DOOXH9HR9GVE0YIKH5S5USU8X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/ptrauth-8RT3Y9MX1IW037TCQXVG41926.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/DeveloperToolsSupport-3P1URJH2X6G7J45V64XLPBA38.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_stddef-26FBQZFZT7TCNS9GFO1YGC177.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_stdarg-C5OKDGYGWN1DPHZWYAOM9VT91.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_float-4YAGMO7985LMI44PZ2YJRV6TF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/ptrcheck-CRPD7HAAFOPX4PS8Z990B800U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_AvailabilityInternal-607EC9E8BDB7SJ06EVPYIQOPB.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/SwiftShims-1SD00OFDLJKZWQ16DN9DX58OP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_SwiftConcurrencyShims-6JAK6XFT5S80FTSAIJK8FFP6G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_DarwinFoundation1-92MJW7SMDLE2BL6YK3PRXRU8W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_limits-CQJXY4HJ4AMPKAC37SGLBRWYH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/ExtensionFoundation-8OO6YE87CI68IF66JQDTDFD4O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_DarwinFoundation2-BGQ37CCK6COIQ5SOXA3ADRLUL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_stdint-88QC2BGODCSIHF5RRHXAJUV4L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/sys_types-EB5HW5TSNU7HODMTRSTQP1AMQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_tgmath-XHXDILLN4BEQ9BFIT76DUAF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_stdatomic-CNGIC6FDLVR27S4S8F4Z0I444.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_DarwinFoundation3-BZY53QJ05BJNVJD6FTREFEMKQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_intrinsics-4J0C144A5OPIXF8WDM81Z2Q7I.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_Builtin_inttypes-9KKVIGC6O365QA981AIMMQLZS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Darwin-4YMLFFEF2TC19FGCQPL8H44WI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/simd-3ELMTQD651NC0CHRG9AYQFCKY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/MachO-OERGWJK34VY0D9T4FOGM645N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/ObjectiveC-D39OERFLYVKZBPWQN2H61HQLW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/os_object-3LBD5CD2FXM2N7LRQKAXF1NYN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Spatial-DHN6EST4IEB4SBC1WCWB6H0WC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/os_workgroup-18L64UBWZQ9YU3MFFIJBZ9S8Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Dispatch-8K8I42HVERLPHI7XHINA0G4D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreFoundation-VQV88HQFQN5RUUW4GNFFXSQV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/dnssd-59CEZUZ80KRHBETFT6762IHUW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/XPC-4INEW053G7OQGFVW3T2S0EXZD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Security-2DTY00AMDM5K7NPX00EWH4NBZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CFNetwork-6GWG7XGFBYPGIIYH2K2MVL8OV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/os-9N4EVE3UV54FH9J5L32B6BL1M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreAudioTypes-BK5X3YTGGN6N15S6BWROGN146.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Foundation-54NP24N0J9G4FADDBJPA7GBJ8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreGraphics-22J17RP111UUW5E6AWICA8977.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreAudio-5JM3S0GCDLWQ2ETIHPD8F9B6B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/ImageIO-CGG3V03JJ7C40NBG9ZMCQFAU4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreText-EYHS5PBNZA779LW63NHCH13TC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreTransferable-G9DTICD2U4XOO0ADU414LDL9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/OpenGLES-2BD80J3ZKD6EDZCRM26EA2J0H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/_LocationEssentials-BWCZZ5AO8WBM6WBT55GBLUAU5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/IOSurface-5SEXRUZL19SVE479KY85LGBS5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreData-CZCH9NQZ5BML1UCXEJDDK7L5N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Accessibility-89E1RDDBAK9DJ5GX0SRLKZV95.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/UniformTypeIdentifiers-736MGPZNZ43I747AC36FZ2E6T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/UIUtilities-BM9LTO0UHWBHIYQQL73972GNY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/FileProvider-6WGCVNXFR4E11YMHK2ZE53QB9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Network-B0U1YFMVUDB0OADEJLJKYI96C.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreLocation-7PRQJANBWD9Q38K4VQZ6QMZ9U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Metal-E0X61HGQ2WC8W7WK6HVPTDSTR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Symbols-EP9QIDKJFA25G8O44CBOAFLIJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/AVRouting-4AT58Z522ZVZ1A9DQGL7123ID.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreMIDI-7C2LOHFASG6FFDMNYNFPJVXC0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/DataDetection-6S08W1SQ3444WGMS32ES1RMGH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/OSLog-6HOED3153VDBMWXI809LPWRTJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreVideo-3IETIRZQAJ7X13G4CFQ1CLL6Z.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/UserNotifications-4QDKG9PQWZ573EUR5PSSGSOGJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/AudioToolbox-3IQTZHJAA34FZQ8VC2JU1CDLK.pcm
+
+LinkAssetCatalog /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEVAssets.xcassets (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-linkAssetCatalog --thinned /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/thinned --thinned-dependencies /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist_thinned --unthinned /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_output/unthinned --unthinned-dependencies /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist_unthinned --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app --plist-output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist
+note: Emplaced /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Assets.car (in target 'Preview' from project 'Preview')
+note: Emplaced /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/AppIcon76x76@2x~ipad.png (in target 'Preview' from project 'Preview')
+note: Emplaced /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/AppIcon60x60@2x.png (in target 'Preview' from project 'Preview')
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreImage-AX6X9K28AEAEBFPQXC1VMQHXJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/CoreMedia-8P3K19E3ACYM634PI2FS05DUH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/QuartzCore-6AUK7V6YWRKSIOFAAFST6QBUJ.pcm
+
+ProcessInfoPlistFile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Info.plist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/empty-Preview.plist (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-infoPlistUtility /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/empty-Preview.plist -producttype com.apple.product-type.application -genpkginfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/assetcatalog_generated_info.plist -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Info.plist
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/AVFAudio-9UIBCZV7RDBRS7LFX49GBZ7R8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/MediaToolbox-53MVY2FE7WJJ1FXAR3AVU52UI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/SwiftUICore-F1GQSKH5DIHVAY1ZMV36PH5AO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/UIKit-3S1R687KZYF2JHJV9IYE1O6XM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/AVFoundation-2JFQN2ITA25E4XSBKGTVYST2A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Photos-D5TYMDMO6US211D5A2UT9PB3Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/PhotosUI-3A0RN33MTNBV4PF33ZV2OO7NW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/SwiftUI-936UX6O5N3R9EY8PFNI0QRYY0.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Preview (in target 'Preview' from project 'Preview')
+
+EmitSwiftModule normal arm64 (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 Compiling\ DiffEngine.swift,\ PreviewApp.swift,\ Script.swift,\ Stubs.swift,\ SyntaxHighlighter.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DiffEngine.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/PreviewApp.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Script.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Stubs.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/SyntaxHighlighter.swift /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Preview' from project 'Preview')
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DiffEngine.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/PreviewApp.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Script.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview/Stubs.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/SyntaxHighlighter.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 Compiling\ CodeEditor.swift,\ DEVAttachmentPicker.swift,\ DEVBuild.swift,\ DEVSetup.swift,\ DEVStyle.swift,\ DEVWorkspace.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CodeEditor.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVAttachmentPicker.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVBuild.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVSetup.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVStyle.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVWorkspace.swift (in target 'Preview' from project 'Preview')
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CodeEditor.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVAttachmentPicker.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVBuild.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVSetup.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVStyle.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVWorkspace.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+/Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/DEVWorkspace.swift:100:18: warning: 'onChange(of:perform:)' was deprecated in iOS 17.0: Use `onChange` with a two or zero parameter action closure instead.
+                .onChange(of: build.status) { _ in reload() }
+                 ^
+
+SwiftCompile normal arm64 Compiling\ CCChatView.swift,\ CCComponents.swift,\ CCCrash.swift,\ CCEngine.swift,\ CCMarkdown.swift,\ CCMarkdownParser.swift,\ CCProtocol.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCChatView.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCComponents.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCCrash.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCEngine.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCMarkdown.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCMarkdownParser.swift /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCProtocol.swift (in target 'Preview' from project 'Preview')
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCChatView.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCComponents.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCCrash.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCEngine.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCMarkdown.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCMarkdownParser.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ClaudeDEV/ClaudeDEV/Overlay/ClaudeDEV/CCProtocol.swift (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Preview (in target 'Preview' from project 'Preview')
+
+SwiftDriver\ Compilation\ Requirements Preview normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Preview -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-Swift.h -working-directory /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling CodeEditor.swift, DEVAttachmentPicker.swift, DEVBuild.swift, DEVSetup.swift, DEVStyle.swift, DEVWorkspace.swift (in target 'Preview' from project 'Preview')
+
+SwiftMergeGeneratedHeaders /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/Preview-Swift.h /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-Swift.h (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-swiftHeaderTool -arch arm64 /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-Swift.h -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/Preview-Swift.h
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftdoc (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftdoc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.abi.json (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.abi.json /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftsourceinfo (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftsourceinfo /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling DiffEngine.swift, PreviewApp.swift, Script.swift, Stubs.swift, SyntaxHighlighter.swift, GeneratedAssetSymbols.swift (in target 'Preview' from project 'Preview')
+
+SwiftDriverJobDiscovery normal arm64 Compiling CCChatView.swift, CCComponents.swift, CCCrash.swift, CCEngine.swift, CCMarkdown.swift, CCMarkdownParser.swift, CCProtocol.swift (in target 'Preview' from project 'Preview')
+
+SwiftDriver\ Compilation Preview normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Preview -Onone @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -sdk-module-cache-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule -validate-clang-modules-once -clang-build-session-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/ModuleCache.noindex/Session.modulevalidation -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_const_extract_protocols.json -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-generated-files.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-own-target-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-all-target-headers.hmap -Xcc -iquote -Xcc /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-project-headers.hmap -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/include -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources-normal/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources/arm64 -Xcc -I/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-Swift.h -working-directory /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview -experimental-emit-module-separately -disable-cmo
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview.debug.dylib normal (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -filelist /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.LinkFileList -install_name @rpath/Preview.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.swiftmodule @/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview.debug.dylib
+
+ConstructStubExecutorLinkFileList /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-ExecutorLinkFileList-normal-arm64.txt (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    construct-stub-executor-link-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Preview' from project 'Preview')
+
+Ld /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview normal (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -F/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview-ExecutorLinkFileList-normal-arm64.txt /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview.debug.dylib -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview
+
+CopySwiftLibs /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview.debug.dylib --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Frameworks --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/PlugIns --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/SystemExtensions --scan-folder /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.UKAdNV/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.UKAdNV/Metal.xctoolchain --module-name Preview --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier com.claudedev.preview --output /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app --target-triple arm64-apple-ios17.0-simulator --binary-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Preview --dependency-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview_dependency_info.dat --stringsdata-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftFileList --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyMetadataFileList --static-metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyStaticMetadataFileList --swift-const-vals-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Objects-normal/arm64/Preview.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-25 05:52:53.994 appintentsmetadataprocessor[2497:11120] Starting appintentsmetadataprocessor export
+2026-12-25 05:52:54.009 appintentsmetadataprocessor[2497:11120] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Info.plist --temp-dir-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/ssu --bundle-id com.claudedev.preview --product-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app --extracted-metadata-path /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Metadata.appintents --metadata-file-list /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Intermediates.noindex/Preview.build/Debug-iphonesimulator/Preview.build/Preview.DependencyMetadataFileList --source-file /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app/Info.plist --archive-ssu-assets
+2026-12-25 05:52:54.088 appintentsnltrainingprocessor[2498:11122] Parsing options for appintentsnltrainingprocessor
+2026-12-25 05:52:54.090 appintentsnltrainingprocessor[2498:11122] Starting AppIntents SSU YAML Generation
+2026-12-25 05:52:54.096 appintentsnltrainingprocessor[2498:11122] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-RegisterExecutionPolicyException /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app
+
+Validate /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    builtin-validationUtility /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app (in target 'Preview' from project 'Preview')
+    cd /Users/runner/work/ClaudeDEV/ClaudeDEV/tests/preview
+    /usr/bin/touch -c /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.IhWjvxckGz/Build/Products/Debug-iphonesimulator/Preview.app
+
+** BUILD SUCCEEDED **
+
