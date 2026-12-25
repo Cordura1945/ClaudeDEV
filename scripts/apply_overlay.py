@@ -128,6 +128,8 @@ def apply(root: Path, fixture=False):
     change(term, '                self.status = rc == 0 ? "" : "Could not start it: \\(why)"', '''                self.status = rc == 0 ? "" : "Could not start it: \\(why)"
                 if rc == 0, let queued = self.pipeQueue { self.pipeQueue = nil; queued.forEach { self.send($0) } }
                 else if rc != 0 { self.pipeQueue = nil; ClaudeEngine.shared.startFailed(why) }''')
+    # In the terminal a working Claude Code draws all the time; as JSON it is silent while it thinks, and the app was let go in the background.
+    change(term, "        return recent\n    }\n", "        if rawSink != nil { return MainActor.assumeIsolated { ClaudeEngine.shared.needsToStayAwake } } // asked on the main thread only\n        return recent\n    }\n")
     native = "ios/Henge/Native/henge-tl-term.c"
     change(native, "static int is_term(int fd) { return fd >= 0 && fd <= 2; }", """/* ClaudeDEV: in pipe mode standard input and output are a plain socket, not a terminal (no echo, no line editing):
    Claude Code reads --input-format stream-json only from a non-tty stdin. */

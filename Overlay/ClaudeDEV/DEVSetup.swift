@@ -36,6 +36,7 @@ struct DEVSetupView: View {
                 LabeledContent("JIT", value: JITBootstrap.ready ? "Aktiv" : "Aus")
                 if !JITBootstrap.ready { Button("JIT aktivieren") { jit.enable() } }
                 LabeledContent("Sitzung", value: stateText)
+                LabeledContent("Erhöhtes Speicherlimit", value: Entitlements.increasedMemory ? "Ja" : "Nein")
                 if let id = engine.sessionID { LabeledContent("Sitzungs-ID", value: String(id.prefix(8))) }
                 if let openLogin { Button("Anmelden bei Claude") { openLogin() } }
             } header: { Text("Zugang") } footer: {

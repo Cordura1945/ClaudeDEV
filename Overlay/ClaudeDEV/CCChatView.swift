@@ -460,7 +460,32 @@ struct DEVChatView: View {
         .background(DEVStyle.canvas)
     }
 
+    /// The last launch ended badly: why, and the report to send.
+    private func crashBanner(_ crash: CCCrash) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle").foregroundStyle(DEVStyle.amber)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(crash.text).fixedSize(horizontal: false, vertical: true)
+                    if crash.kind == .memory && !Entitlements.increasedMemory {
+                        Text("Tipp: Signiere die App mit „Increased Memory Limit“, wenn dein Zertifikat das erlaubt.").foregroundStyle(DEVStyle.muted).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                Button { engine.dismissCrash() } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(DEVStyle.muted).frame(width: 30, height: 30).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).accessibilityLabel("Hinweis schließen")
+            }
+            if let report = engine.crashReport {
+                ShareLink(item: report) { Label("Absturzbericht teilen", systemImage: "square.and.arrow.up").fontWeight(.medium) }.foregroundStyle(DEVStyle.accent)
+            }
+        }
+        .font(.footnote).padding(12)
+        .background(DEVStyle.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DEVStyle.line))
+    }
+
     @ViewBuilder private var composerHints: some View {
+        if let crash = engine.crash { crashBanner(crash) }
         if case .exited(let why) = engine.state {
             Label(why, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(DEVStyle.amber).padding(.horizontal, 6)
         } else if engine.hasStarted, let b = engine.blocker {

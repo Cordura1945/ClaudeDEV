@@ -217,6 +217,15 @@ check(CCMarkdown.parse("```kurz``` im Text") == [.paragraph("```kurz``` im Text"
 check(CCMarkdown.parse("Text\n---\nmehr") == [.paragraph("Text"), .rule, .paragraph("mehr")], "rule after text")
 check(CCMarkdown.parse("| a | b |\n|---|---|\n| `x | y` | 1 \\| 2 |") == [.table(header: ["a", "b"], rows: [["`x | y`", "1 | 2"]])], "table cells")
 
+// 21. How the last launch ended.
+check(CCCrash.find(log: "a\nb", foreground: false) == nil, "closed in the background: normal")
+check(CCCrash.find(log: "a\niOS is ending Henge (willTerminate)", foreground: true) == nil, "closed by the person")
+check(CCCrash.find(log: "a\nb", foreground: true)?.kind == .unknown, "gone from the screen")
+check(CCCrash.find(log: "footprint[tool]: phys=9 MiB  available-before-jetsam=2000.0 MiB\nfootprint[tool]: phys=9 MiB  available-before-jetsam=120.5 MiB", foreground: true)?.kind == .memory, "memory")
+check(CCCrash.find(log: "x\n*** FATAL SIGNAL 11 -- process is dying ***\n--- backtrace ---", foreground: false)?.text.contains("Signal 11") == true, "signal")
+check(CCCrash.find(log: "[crash] uncaught exception: NSRange -- out of bounds", foreground: true)?.kind == .app, "exception")
+check(!CCCrash.excerpt("k sk-ant-oat01-Ab_c-9 ghp_abc123 Bearer xyz").contains("Ab_c") && !CCCrash.excerpt("ghp_abc123").contains("abc"), "no secrets in the report")
+
 // 20. Export.
 let md = CCExport.markdown([CCItem(id: "1", body: .user(text: "Hallo", images: [], files: ["/x/a.txt"])), CCItem(id: "2", body: .thinking("intern")), CCItem(id: "3", body: .assistant("Hi!"))], title: "Test")
 check(md == "# Test\n\n## Du\n\nHallo\n\n_Datei: a.txt_\n\n## Claude\n\nHi!\n", "export: \(md)")

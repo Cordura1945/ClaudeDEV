@@ -20,6 +20,10 @@ struct PreviewRoot: View {
         .task {
             let engine = ClaudeEngine.shared
             if Script.scene == "selftest" { await SelfTest.run(); return }
+            if Script.scene == "crash" {
+                try? "footprint[tool]: available-before-jetsam=90.0 MiB".write(to: HengeLog.logFileURL.deletingLastPathComponent().appendingPathComponent("henge-prev.log"), atomically: true, encoding: .utf8)
+                UserDefaults.standard.set(true, forKey: ClaudeEngine.foregroundKey)
+            }
             engine.configure()
             engine.setAllowAll(Script.scene == "allowall")
             try? await Task.sleep(for: .milliseconds(400))
@@ -70,11 +74,16 @@ enum Demo {
         let file = dir.appendingPathComponent(a + ".jsonl")
         try? #"{"type":"user","cwd":"/old/Documents/Projects/My-App","message":{"role":"user","content":"Früher"}}"#.appending("\n").write(to: file, atomically: true, encoding: .utf8)
         d.set(a, forKey: ClaudeEngine.interruptedKey)
+        try? "footprint[tool]: available-before-jetsam=90.0 MiB".write(to: HengeLog.logFileURL.deletingLastPathComponent().appendingPathComponent("henge-prev.log"), atomically: true, encoding: .utf8)
+        d.set(true, forKey: ClaudeEngine.foregroundKey)
         e.configure()
         for _ in 0..<25 where e.items.isEmpty { await settle() } // the first read right after installing is slow
         check(e.items.count == 1 && e.sessionID == a, "interrupted chat restored: \(e.items.count) \(e.sessionID ?? "nil")")
         check(e.send("Weiter", attachments: []), "sent")
         check(t.argv.contains("--resume") && t.argv.contains(a), "started with --resume")
+        check(t.argv.contains("claude-opus-5-6") && e.selectedModel == "claude-opus-5-6", "starts with Opus 5.6")
+        check(e.crash?.kind == .memory && e.crashReport != nil, "says why the last launch ended")
+        check(e.needsToStayAwake, "stays awake while Claude works")
         check(t.cwd == project.path, "in the chat's folder: \(t.cwd ?? "nil")")
         check(e.state == .working && !e.booted, "working, not booted")
         t.emit(#"{"type":"system","subtype":"init","session_id":"\#(a)","model":"claude-opus-5-6"}"#)
@@ -121,6 +130,13 @@ enum Demo {
         Script.result(cost: 1, session: a)
         await settle()
         check(e.state == .ready && d.string(forKey: ClaudeEngine.interruptedKey) == nil, "finished and forgotten")
+
+        // iOS may close the waiting app in the background: the chat is remembered only for that time.
+        check(!e.needsToStayAwake, "may rest when finished")
+        e.background(true)
+        check(d.string(forKey: ClaudeEngine.interruptedKey) == a, "remembered in the background")
+        e.background(false)
+        check(d.string(forKey: ClaudeEngine.interruptedKey) == nil, "forgotten back on screen")
 
         // A new chat and at once a message: the result of /clear does not end it.
         e.newChat()

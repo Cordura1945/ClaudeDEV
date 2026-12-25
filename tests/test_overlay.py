@@ -38,6 +38,7 @@ class Overlay(unittest.TestCase):
         self.assertIn("ClaudeEngine.shared.configure()", (ios/"HengeApp.swift").read_text())
         self.assertEqual(info["CFBundleShortVersionString"],(P/"VERSION").read_text().strip())
         self.assertIn("dir = folder, name = app.name", term)
+        self.assertIn("ClaudeEngine.shared.needsToStayAwake", term)
         self.assertIn('env.append("PWD=" + folder)', term)
         self.assertIn("scheme=claudedev", (ios/"JIT/JITSetup.swift").read_text())
         self.assertTrue((ios/"ClaudeDEVAssets.xcassets/AppIcon.appiconset/AppIcon.png").is_file())
