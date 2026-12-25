@@ -224,6 +224,8 @@ check(CCCrash.find(log: "a\nb", foreground: true)?.kind == .unknown, "gone from 
 check(CCCrash.find(log: "footprint[tool]: phys=9 MiB  available-before-jetsam=2000.0 MiB\nfootprint[tool]: phys=9 MiB  available-before-jetsam=120.5 MiB", foreground: true)?.kind == .memory, "memory")
 check(CCCrash.find(log: "x\n*** FATAL SIGNAL 11 -- process is dying ***\n--- backtrace ---", foreground: false)?.text.contains("Signal 11") == true, "signal")
 check(CCCrash.find(log: "[crash] uncaught exception: NSRange -- out of bounds", foreground: true)?.kind == .app, "exception")
+check(CCCrash.find(log: "henge: term: /x/build/KryptoPilotTests: terminated: the tool hit a trap (x)\ntrapped at: y", foreground: true)?.text.hasPrefix("„KryptoPilotTests“") == true, "a program that took the app with it")
+check(!CCCrash.excerpt("[macapps] terminal: run: KEY=geheim ./x\nok").contains("geheim") && CCCrash.excerpt("terminal: run: a\nok").hasSuffix("\nok"), "no commands in the report")
 check(!CCCrash.excerpt("k sk-ant-oat01-Ab_c-9 ghp_abc123 Bearer xyz").contains("Ab_c") && !CCCrash.excerpt("ghp_abc123").contains("abc"), "no secrets in the report")
 
 // 20. Export.

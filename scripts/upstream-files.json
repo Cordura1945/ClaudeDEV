@@ -9,5 +9,7 @@
   "ios/Henge/Native/henge-tl-term.c": "28cac190291cfbb16b11c4018c6b2137c7f8d49b0c977b166855c3cf5a447e01",
   "ios/Henge/Native/henge-tl.h": "9212438c946e717d9d91c2c780891ba0722abc8bf935ed4ba1f6f73650bc4fd7",
   "ios/Henge/ProjectMaker.swift": "4996566de9ace1bace13eca5d2c0b154658d824e2f8ab5bced2ff445addd521d",
-  "ios/Henge/ProjectTools.swift": "d4fad3e3cb92879eaa2ed3e51b2eaba00f883b44376e8918b5c61e4609b2f6cc"
+  "ios/Henge/ProjectTools.swift": "d4fad3e3cb92879eaa2ed3e51b2eaba00f883b44376e8918b5c61e4609b2f6cc",
+  "tl/loader/tl_loader.c": "d5ed7018fb9a58c6b6ae3936e9266b15bcf5bb85c94e17e54217ef6e3311eb31",
+  "tl/loader/tl_tool.h": "7e5292c04d9c31d89ad333e157bc99a04befa15babfa19fb018ec01a04c88853"
 }

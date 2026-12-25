@@ -5,7 +5,7 @@ import argparse, shutil, subprocess, plistlib, hashlib, json
 PIN = "7ab3c5502ed93d11dd6a8534e58d6b7954e82151"
 HERE = Path(__file__).resolve().parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-BUILD = "7"  # raise with every release, or iOS may refuse to install over the old one
+BUILD = "8"  # raise with every release, or iOS may refuse to install over the old one
 def apply(root: Path, fixture=False):
     root = root.resolve()
     ios = root / "ios/Henge"
@@ -140,6 +140,35 @@ static int is_term(int fd) { return !pipe_mode && fd >= 0 && fd <= 2; }""")
            "    cfmakeraw(&tio);\n    if (!pipe_mode) {\n        tio.c_iflag |= ICRNL;\n        tio.c_oflag |= OPOST | ONLCR;\n        tio.c_lflag |= ECHO | ICANON | ISIG | IEXTEN;\n    }\n")
     change("ios/Henge/Native/henge-tl.h", "void henge_tl_term_write(const char *bytes, size_t len);\n",
            "void henge_tl_term_write(const char *bytes, size_t len);\n/* ClaudeDEV: before henge_tl_term_start, 1 makes standard input/output a plain pipe (no tty), 0 a terminal. */\nvoid henge_tl_term_set_pipe(int on);\n")
+    # A Swift program built again must not take its old build's place: the Swift runtime, one for the app and all programs,
+    # keeps pointing at what the old build registered. It then finds the new build's bytes there, traps with its locks
+    # held, and the app goes down with it. Such a build gets memory of its own, and the old one stays as it is.
+    loader, tool = "tl/loader/tl_loader.c", "tl/loader/tl_tool.h"
+    change(loader, "static int map_segments(TlImage *im, char *err, size_t errlen) {\n", """static uint8_t *find_section(TlImage *im, const char *seg, const char *name, uint64_t *size);
+/* ClaudeDEV: the Swift runtime keeps pointers into this image for good. */
+static int image_has_swift(TlImage *im) {
+    static const char *const names[] = {"__swift5_types", "__swift5_proto", "__swift5_protos"};
+    uint64_t n = 0;
+    for (int i = 0; i < 3; i++)
+        if (find_section(im, "__TEXT", names[i], &n) && n) return 1;
+    return 0;
+}
+
+static int map_segments(TlImage *im, char *err, size_t errlen) {
+""")
+    change(loader, "TlSlot *slot = g_want_slot && g_no_objc[im->ns] && im->fmh->filetype == MH_EXECUTE ?", "TlSlot *slot = g_want_slot && g_no_objc[im->ns] && im->fmh->filetype == MH_EXECUTE && !image_has_swift(im) ?")
+    change(tool, "    if (!g_host) { set_err(err, errlen, \"nothing loaded yet\"); return NULL; }\n    if (!replacing) {\n", """    if (!g_host) { set_err(err, errlen, "nothing loaded yet"); return NULL; }
+    if (replacing) { /* ClaudeDEV: not over a build with Swift in it (image_has_swift) */
+        pthread_mutex_lock(&g_lock);
+        int swift = 0;
+        for (TlImage *im = g_images; im && !swift; im = im->next)
+            if (im->ns == replacing->ns) swift = image_has_swift(im);
+        if (swift) own_categories_gone(replacing->ns);
+        pthread_mutex_unlock(&g_lock);
+        if (swift) replacing = NULL;
+    }
+    if (!replacing) {
+""")
     for name in ("ProjectMaker", "ProjectTools"):
         change(f"ios/Henge/{name}.swift", "There is no toolchain: Files > Foundry > Projects needs", "There is no toolchain: Files > ClaudeDEV > Projects needs")
     change("ios/Henge/MacApps.swift", "private struct GitHubConnector: View {", "struct GitHubConnector: View {")
